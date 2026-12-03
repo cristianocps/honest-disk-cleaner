@@ -8,10 +8,24 @@ id: dev.honestdiskcleaner.app
 runtime: org.gnome.Platform
 runtime-version: "48"
 sdk: org.gnome.Sdk
+sdk-extensions:
+  # GNOME SDK não inclui Rust nem Node — vêm destas extensões.
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
 command: hdc-app
 
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+  build-args:
+    # cargo e pnpm precisam baixar dependências durante o build.
+    - --share=network
+  env:
+    CARGO_HOME: /run/build/hdc-app/cargo
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
 finish-args:
-  # Wayland + X11 fallback
+  # IPC compartilhado é obrigatório para X11 (webview).
+  - --share=ipc
   - --socket=wayland
   - --socket=fallback-x11
   # A GUI precisa ler o disco inteiro do usuário (é o propósito do app).
@@ -26,20 +40,15 @@ modules:
       - type: git
         url: https://github.com/cristianocps/honest-disk-cleaner.git
         tag: v0.1.0
-      - type: script
-        dest-filename: setup.sh
-        commands:
-          - corepack enable
-          - corepack prepare pnpm@latest --activate
     build-commands:
-      - bash setup.sh
-      # Frontend + binário Tauri (sem bundlers de desktop — o Flatpak empacota).
-      - cd app && pnpm install --frozen-lockfile && pnpm build
-      - cd src-tauri && cargo build --release --locked
+      # Frontend (Vite) — corepack lê a versão do pnpm de package.json.
+      - corepack pnpm --dir app install --frozen-lockfile
+      - corepack pnpm --dir app build
+      # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
+      - cargo build --release --locked -p hdc-app -p hdc
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
-      # CLI também entra no pacote (agendamento/histórico compartilhados).
-      - install -Dm755 ../../target/release/hdc /app/bin/hdc || true
+      - install -Dm755 target/release/hdc /app/bin/hdc
       # Metadados freedesktop.
-      - install -Dm644 ../../packaging/flatpak/dev.honestdiskcleaner.app.desktop /app/share/applications/dev.honestdiskcleaner.app.desktop
-      - install -Dm644 ../../packaging/flatpak/dev.honestdiskcleaner.app.metainfo.xml /app/share/metainfo/dev.honestdiskcleaner.app.metainfo.xml
-      - install -Dm644 icons/128x128.png /app/share/icons/hicolor/128x128/apps/dev.honestdiskcleaner.app.png
+      - install -Dm644 packaging/flatpak/dev.honestdiskcleaner.app.desktop /app/share/applications/dev.honestdiskcleaner.app.desktop
+      - install -Dm644 packaging/flatpak/dev.honestdiskcleaner.app.metainfo.xml /app/share/metainfo/dev.honestdiskcleaner.app.metainfo.xml
+      - install -Dm644 app/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/dev.honestdiskcleaner.app.png

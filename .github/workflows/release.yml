@@ -26,13 +26,13 @@ jobs:
         include:
           - os: macos-latest
             target: aarch64-apple-darwin
-            artifacts: "app/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg"
+            artifacts: "target/aarch64-apple-darwin/release/bundle/dmg/*.dmg"
           - os: macos-latest
             target: x86_64-apple-darwin
-            artifacts: "app/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg"
+            artifacts: "target/x86_64-apple-darwin/release/bundle/dmg/*.dmg"
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifacts: "app/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi"
+            artifacts: "target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi"
     runs-on: ${{ matrix.os }}
     defaults:
       run:
