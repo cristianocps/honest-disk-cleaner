@@ -1,0 +1,12 @@
+# Rust
+/target
+
+# Node / frontend
+node_modules
+/app/dist
+
+# Tauri
+/app/src-tauri/gen
+
+# Relatórios gerados pelo hdc
+relatorio*.json

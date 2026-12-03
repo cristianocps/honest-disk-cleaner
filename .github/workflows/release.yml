@@ -1,0 +1,110 @@
+name: Release
+
+# Dispara em tag v* (ex.: v0.2.0) ou manualmente via Actions > Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release (ex.: v0.2.0)"
+        required: true
+        default: "v0.1.0"
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: write
+
+jobs:
+  build-installers:
+    name: Instaladores (DMG / MSI)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifacts: "app/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg"
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifacts: "app/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg"
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifacts: "app/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi"
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Toolchain Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Target ${{ matrix.target }}
+        run: rustup target add ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Dependências do frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build + bundle
+        run: pnpm tauri build --target ${{ matrix.target }}
+
+      - name: Publica artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build do Flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: fucking-honest-disk-cleaner.flatpak
+          manifest-path: packaging/flatpak/dev.honestdiskcleaner.app.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+
+      - name: Publica artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-x86_64
+          path: fucking-honest-disk-cleaner.flatpak
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    needs: [build-installers, flatpak]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixa todos os artefatos
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Cria/atualiza a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: ${{ github.event.inputs.tag || github.ref_name }}
+          draft: false
+          prerelease: false
+          files: dist/**/*

@@ -1,0 +1,23 @@
+[package]
+name = "hdc-cli"
+description = "CLI do Honest Disk Cleaner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "hdc"
+path = "src/main.rs"
+
+[dependencies]
+hdc-core.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+humansize.workspace = true
+indicatif.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

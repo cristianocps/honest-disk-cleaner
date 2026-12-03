@@ -1,0 +1,27 @@
+[package]
+name = "hdc-core"
+description = "Engine de scan, categorização e limpeza segura do Honest Disk Cleaner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+jwalk.workspace = true
+blake3.workspace = true
+trash.workspace = true
+directories.workspace = true
+humansize.workspace = true
+globset.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+rayon.workspace = true
+crossbeam-channel.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

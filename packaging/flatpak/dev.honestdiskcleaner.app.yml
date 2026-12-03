@@ -1,0 +1,45 @@
+# Manifest Flatpak do Fucking Honest Disk Cleaner.
+#
+# Build local (com flatpak-builder instalado):
+#   flatpak-builder --user --install --force-clean build-dir packaging/flatpak/dev.honestdiskcleaner.app.yml
+#
+# O CI usa flatpak/flatpak-github-actions/flatpak-builder@v6 com este arquivo.
+id: dev.honestdiskcleaner.app
+runtime: org.gnome.Platform
+runtime-version: "48"
+sdk: org.gnome.Sdk
+command: hdc-app
+
+finish-args:
+  # Wayland + X11 fallback
+  - --socket=wayland
+  - --socket=fallback-x11
+  # A GUI precisa ler o disco inteiro do usuário (é o propósito do app).
+  - --filesystem=host:ro
+  # Escrita na lixeira do usuário (limpeza vai para ~/.local/share/Trash).
+  - --filesystem=home
+
+modules:
+  - name: hdc-app
+    buildsystem: simple
+    sources:
+      - type: git
+        url: https://github.com/cristianocps/honest-disk-cleaner.git
+        tag: v0.1.0
+      - type: script
+        dest-filename: setup.sh
+        commands:
+          - corepack enable
+          - corepack prepare pnpm@latest --activate
+    build-commands:
+      - bash setup.sh
+      # Frontend + binário Tauri (sem bundlers de desktop — o Flatpak empacota).
+      - cd app && pnpm install --frozen-lockfile && pnpm build
+      - cd src-tauri && cargo build --release --locked
+      - install -Dm755 target/release/hdc-app /app/bin/hdc-app
+      # CLI também entra no pacote (agendamento/histórico compartilhados).
+      - install -Dm755 ../../target/release/hdc /app/bin/hdc || true
+      # Metadados freedesktop.
+      - install -Dm644 ../../packaging/flatpak/dev.honestdiskcleaner.app.desktop /app/share/applications/dev.honestdiskcleaner.app.desktop
+      - install -Dm644 ../../packaging/flatpak/dev.honestdiskcleaner.app.metainfo.xml /app/share/metainfo/dev.honestdiskcleaner.app.metainfo.xml
+      - install -Dm644 icons/128x128.png /app/share/icons/hicolor/128x128/apps/dev.honestdiskcleaner.app.png

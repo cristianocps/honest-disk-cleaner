@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.honestdiskcleaner.app</id>
+  <name>Fucking Honest Disk Cleaner</name>
+  <summary>Limpeza de disco honesta, sem propaganda</summary>
+  <metadata_license>MIT</metadata_license>
+  <description>
+    <p>
+      Scanner e limpador de disco com classificação honesta de risco:
+      artefatos de desenvolvimento, caches de pacotes e de sistema, lixeira,
+      arquivos grandes/antigos e duplicatas. Tudo vai para a lixeira por
+      padrão, com dry-run disponível — nenhum anúncio, nenhum truque.
+    </p>
+  </description>
+  <launchable type="desktop-id">dev.honestdiskcleaner.app.desktop</launchable>
+  <releases>
+    <release version="0.1.0" date="2026-12-03">
+      <description>
+        <p>Primeira release: scan categorizado, limpeza segura e treemap de disco.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

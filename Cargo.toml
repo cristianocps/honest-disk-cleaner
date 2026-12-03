@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/hdc-core", "crates/hdc-cli", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/cristiano/honest-disk-cleaner"
+
+[workspace.dependencies]
+hdc-core = { path = "crates/hdc-core" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jwalk = "0.8"
+blake3 = "1"
+trash = "5"
+directories = "6"
+humansize = "2"
+globset = "0.4"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+clap = { version = "4", features = ["derive"] }
+indicatif = "0.17"
+anyhow = "1"
+thiserror = "2"
+rayon = "1"
+crossbeam-channel = "0.5"
+tempfile = "3"
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1

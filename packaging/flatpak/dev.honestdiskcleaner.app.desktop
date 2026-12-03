@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Fucking Honest Disk Cleaner
+Comment=Limpeza de disco honesta, sem propaganda
+Exec=hdc-app
+Icon=dev.honestdiskcleaner.app
+Terminal=false
+Type=Application
+Categories=Utility;System;
+Keywords=disk;clean;space;cleanup;

@@ -1,0 +1,164 @@
+import { useRef, useState } from "react";
+import { ThemeProvider } from "@/lib/theme";
+import { cleanSelected, getConfig } from "@/lib/ipc";
+import type { AppConfig, Finding, Report } from "@/lib/types";
+import { WelcomeScreen } from "@/screens/Welcome";
+import { ScanningScreen } from "@/screens/Scanning";
+import { ResultsScreen } from "@/screens/Results";
+import { ConfirmScreen } from "@/screens/Confirm";
+import { SettingsScreen } from "@/screens/Settings";
+import { TreemapScreen } from "@/screens/Treemap";
+import { useEffect } from "react";
+
+export type Screen =
+  | "welcome"
+  | "scanning"
+  | "results"
+  | "confirm"
+  | "settings"
+  | "treemap";
+
+export interface ScanConfig {
+  roots: string[];
+  categories: string[];
+}
+
+const defaultConfig: AppConfig = {
+  schedule: { enabled: false, mode: "notify", weekday: 0, hour: 9 },
+  ignorePatterns: [],
+  largeFileMb: 500,
+  oldFileDays: 365,
+  staleProjectDays: 90,
+  categories: ["dev-artifacts", "package-caches", "system-caches", "trash"],
+};
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("welcome");
+  const [config, setConfig] = useState<AppConfig>(defaultConfig);
+  const [scanConfig, setScanConfig] = useState<ScanConfig>({ roots: [], categories: [] });
+  const [report, setReport] = useState<Report | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [freedBytes, setFreedBytes] = useState<number | null>(null);
+  const autoCleanRef = useRef<ScanConfig | null>(null);
+
+  useEffect(() => {
+    getConfig()
+      .then(setConfig)
+      .catch(() => {});
+  }, []);
+
+  const beginScan = (cfg: ScanConfig) => {
+    setScanConfig(cfg);
+    setFreedBytes(null);
+    setScreen("scanning");
+  };
+
+  const onScanDone = (r: Report) => {
+    if (autoCleanRef.current) {
+      // "Bro, clean this sh*t": escaneou — limpa tudo direto para a lixeira.
+      autoCleanRef.current = null;
+      setReport(null);
+      setSelected(new Set());
+      void (async () => {
+        try {
+          const outcomes = await cleanSelected(r.findings, "trash");
+          const freed = outcomes
+            .filter((o) => o.ok)
+            .reduce((a, o) => a + o.size_bytes, 0);
+          setFreedBytes(freed);
+        } catch {
+          // falha de limpeza: volta sem total (o usuário pode reescanear)
+        } finally {
+          setScreen("welcome");
+        }
+      })();
+      return;
+    }
+    setReport(r);
+    // Seleção padrão: itens seguros já vêm marcados.
+    setSelected(new Set(r.findings.filter((f) => f.risk === "safe").map((f) => f.path)));
+    setScreen("results");
+  };
+
+  const selectedFindings: Finding[] =
+    report?.findings.filter((f) => selected.has(f.path)) ?? [];
+
+  return (
+    <ThemeProvider>
+      <div className="app-surface h-full overflow-hidden text-foreground">
+        {screen === "welcome" && (
+          <WelcomeScreen
+            freedBytes={freedBytes}
+            config={config}
+            onBegin={beginScan}
+            onOpenSettings={() => setScreen("settings")}
+            onOpenTreemap={() => setScreen("treemap")}
+            onReviewPending={(r) => {
+              setReport(r);
+              setSelected(new Set(r.findings.filter((f) => f.risk === "safe").map((f) => f.path)));
+              setScreen("results");
+            }}
+            onCleanAll={(cfg) => {
+              // Escaneia e limpa tudo direto para a lixeira, sem revisão.
+              autoCleanRef.current = cfg;
+              beginScan(cfg);
+            }}
+          />
+        )}
+        {screen === "scanning" && (
+          <ScanningScreen
+            config={scanConfig}
+            onDone={onScanDone}
+            onCancel={() => {
+              autoCleanRef.current = null;
+              setScreen("welcome");
+            }}
+          />
+        )}
+        {screen === "results" && report && (
+          <ResultsScreen
+            report={report}
+            selected={selected}
+            onSelectionChange={setSelected}
+            onProceed={() => setScreen("confirm")}
+            onIgnore={(path) => {
+              // Remove o achado ignorado da seleção e sincroniza a config.
+              setSelected((prev) => {
+                if (!prev.has(path)) return prev;
+                const next = new Set(prev);
+                next.delete(path);
+                return next;
+              });
+              getConfig().then(setConfig).catch(() => {});
+            }}
+          />
+        )}
+        {screen === "confirm" && (
+          <ConfirmScreen
+            findings={selectedFindings}
+            onBack={() => setScreen("results")}
+            onCleaned={(outcomes) => {
+              const freed = outcomes
+                .filter((o) => o.ok)
+                .reduce((a, o) => a + o.size_bytes, 0);
+              setFreedBytes(freed);
+              setReport(null);
+              setSelected(new Set());
+              setScreen("welcome");
+            }}
+          />
+        )}
+        {screen === "settings" && (
+          <SettingsScreen
+            config={config}
+            onConfigChange={setConfig}
+            onBack={() => setScreen("welcome")}
+          />
+        )}
+        {screen === "treemap" && (
+          <TreemapScreen onBack={() => setScreen("welcome")} />
+        )}
+      </div>
+    </ThemeProvider>
+  );
+}
