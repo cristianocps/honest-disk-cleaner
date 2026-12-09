@@ -109,6 +109,36 @@ pub struct Scanner {
     progress: SharedProgress,
 }
 
+/// Pool rayon dedicado às iterações do jwalk.
+///
+/// O padrão do jwalk (`RayonDefaultPool`) usa o pool global do rayon com um
+/// `busy_timeout` de 1s: sob contenção (ex.: vários scans concorrentes dentro
+/// de `par_iter` num pool pequeno), ele **aborta a iteração silenciosamente**,
+/// produzindo achados vazios/tamanhos zerados. Com um pool exclusivo e
+/// `busy_timeout: None` o deadlock-check nunca dispara e o walk é completo.
+fn walk_pool() -> Arc<rayon::ThreadPool> {
+    static POOL: std::sync::OnceLock<Arc<rayon::ThreadPool>> = std::sync::OnceLock::new();
+    Arc::clone(POOL.get_or_init(|| {
+        let threads = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(4);
+        Arc::new(
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .thread_name(|i| format!("hdc-walk-{i}"))
+                .build()
+                .expect("pool dedicado do jwalk"),
+        )
+    }))
+}
+
+fn jwalk_parallelism() -> jwalk::Parallelism {
+    jwalk::Parallelism::RayonExistingPool {
+        pool: walk_pool(),
+        busy_timeout: None,
+    }
+}
+
 /// Dados brutos coletados durante o walk.
 #[derive(Default)]
 struct WalkCollected {
@@ -237,6 +267,7 @@ impl Scanner {
             let walk = jwalk::WalkDir::new(root)
                 .follow_links(false)
                 .skip_hidden(false)
+                .parallelism(jwalk_parallelism())
                 .process_read_dir(move |_depth, _path, _state, children| {
                     if progress.is_cancelled() {
                         children.clear();
@@ -568,6 +599,7 @@ fn dir_size_impl(path: &Path, progress: Option<&SharedProgress>) -> (u64, u64) {
     let mut count = 0u64;
     let walk = jwalk::WalkDir::new(path)
         .follow_links(false)
+        .parallelism(jwalk_parallelism())
         .process_read_dir({
             let progress = progress.cloned();
             move |_depth, _path, _state, children| {

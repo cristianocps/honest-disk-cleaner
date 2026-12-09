@@ -38,9 +38,14 @@ jobs:
       run:
         working-directory: app
     steps:
+      # Em execução manual, faz checkout da tag informada (padrão: o ref que disparou).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
 
       - uses: actions/setup-node@v4
         with:
@@ -74,6 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Build do Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
