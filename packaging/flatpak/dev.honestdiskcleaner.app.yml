@@ -54,7 +54,8 @@ modules:
       - $PWD/.pnpm-global/bin/pnpm --dir app install --frozen-lockfile
       - $PWD/.pnpm-global/bin/pnpm --dir app build
       # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
-      - env PATH=/run/build/hdc-app/rust/bin:$PATH /run/build/hdc-app/rust/bin/cargo build --release --locked -p hdc-app -p hdc-cli
+      # Usa o cargo real do toolchain (não o shim rustup, que não tem default).
+      - env PATH=/run/build/hdc-app/rust/toolchains/stable-x86_64-unknown-linux-gnu/bin:$PATH /run/build/hdc-app/rust/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo build --release --locked -p hdc-app -p hdc-cli
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
       - install -Dm755 target/release/hdc /app/bin/hdc
       # Metadados freedesktop.
