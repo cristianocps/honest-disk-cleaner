@@ -9,9 +9,9 @@ runtime: org.gnome.Platform
 runtime-version: "48"
 sdk: org.gnome.Sdk
 sdk-extensions:
-  # rust-stable do GNOME SDK 48 tem rustc 1.89 — as deps GTK exigem 1.92+.
-  # A extensão do freedesktop SDK 24.08 é mais recente.
-  - org.freedesktop.Sdk.Extension.rust-stable//24.08
+  # GNOME SDK não inclui Rust nem Node — Node vem da extensão; Rust é
+  # instalado manualmente via rustup (a extensão rust-stable tem 1.89,
+  # mas as deps GTK exigem 1.92+).
   - org.freedesktop.Sdk.Extension.node22
 command: hdc-app
 
@@ -45,13 +45,16 @@ modules:
     build-commands:
       # GNOME SDK 48 já inclui webkit2gtk-4.1, libsoup-3 e openssl — o
       # flatpak-builder não permite instalar pacotes dentro do sandbox.
+      # Toolchain Rust manual (rustup) — a extensão rust-stable tem 1.89,
+      # mas as deps GTK exigem 1.92+.
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
       # corepack pode resolver a versão errada do pnpm; instala no builddir.
       - npm install -g pnpm@12.26.0 --prefix=$PWD/.pnpm-global
       # Frontend (Vite).
       - $PWD/.pnpm-global/bin/pnpm --dir app install --frozen-lockfile
       - $PWD/.pnpm-global/bin/pnpm --dir app build
       # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
-      - cargo build --release --locked -p hdc-app -p hdc-cli
+      - $HOME/.cargo/bin/cargo build --release --locked -p hdc-app -p hdc-cli
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
       - install -Dm755 target/release/hdc /app/bin/hdc
       # Metadados freedesktop.
