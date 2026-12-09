@@ -44,6 +44,9 @@ modules:
     build-commands:
       # Deps de sistema que o webkit2gtk-sys precisa (pkg-config + libs).
       - dnf install -y pkg-config webkit2gtk4.1-devel libsoup3-devel openssl-devel || (apt-get update && apt-get install -y pkg-config libwebkit2gtk-4.1-dev libsoup-3.0-dev libssl-dev)
+      # Força a versão exata do pnpm (lockfile exige 12.26.0, corepack pode
+      # resolver para outra). COREPACK_ENABLE_STRICT=0 permite override.
+      - corepack prepare pnpm@12.26.0 --activate
       # Frontend (Vite) — corepack lê a versão do pnpm de package.json.
       - corepack pnpm --dir app install --frozen-lockfile
       - corepack pnpm --dir app build

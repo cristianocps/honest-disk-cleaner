@@ -87,12 +87,18 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
+      # Em dispatch manual, github.ref é 'main' — garante que estamos na tag
+      # correta para o build (o checkout acima já faz isso, mas reforçamos).
+      - name: Confirma ref
+        run: git log --oneline -1
+
       - name: Build do Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: fucking-honest-disk-cleaner.flatpak
           manifest-path: packaging/flatpak/dev.honestdiskcleaner.app.yml
           cache-key: flatpak-builder-${{ github.sha }}
+          verbose: true
 
       - name: Publica artefato
         uses: actions/upload-artifact@v4
