@@ -50,7 +50,7 @@ modules:
       - $PWD/.pnpm-global/bin/pnpm --dir app install --frozen-lockfile
       - $PWD/.pnpm-global/bin/pnpm --dir app build
       # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
-      - cargo build --release --locked -p hdc-app -p hdc
+      - cargo build --release --locked -p hdc-app -p hdc-cli
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
       - install -Dm755 target/release/hdc /app/bin/hdc
       # Metadados freedesktop.
