@@ -9,8 +9,9 @@ runtime: org.gnome.Platform
 runtime-version: "48"
 sdk: org.gnome.Sdk
 sdk-extensions:
-  # GNOME SDK não inclui Rust nem Node — vêm destas extensões.
-  - org.freedesktop.Sdk.Extension.rust-stable
+  # rust-stable do GNOME SDK 48 tem rustc 1.89 — as deps GTK exigem 1.92+.
+  # A extensão do freedesktop SDK 24.08 é mais recente.
+  - org.freedesktop.Sdk.Extension.rust-stable//24.08
   - org.freedesktop.Sdk.Extension.node22
 command: hdc-app
 
