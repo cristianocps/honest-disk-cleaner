@@ -46,15 +46,15 @@ modules:
       # GNOME SDK 48 já inclui webkit2gtk-4.1, libsoup-3 e openssl — o
       # flatpak-builder não permite instalar pacotes dentro do sandbox.
       # Toolchain Rust manual (rustup) — a extensão rust-stable tem 1.89,
-      # mas as deps GTK exigem 1.92+.
-      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+      # mas as deps GTK exigem 1.92+. Instala em /run/build/hdc-app/rust.
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | RUSTUP_HOME=/run/build/hdc-app/rust CARGO_HOME=/run/build/hdc-app/rust sh -s -- -y --default-toolchain stable --profile minimal --no-modify-path
       # corepack pode resolver a versão errada do pnpm; instala no builddir.
       - npm install -g pnpm@12.26.0 --prefix=$PWD/.pnpm-global
       # Frontend (Vite).
       - $PWD/.pnpm-global/bin/pnpm --dir app install --frozen-lockfile
       - $PWD/.pnpm-global/bin/pnpm --dir app build
       # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
-      - $HOME/.cargo/bin/cargo build --release --locked -p hdc-app -p hdc-cli
+      - env PATH=/run/build/hdc-app/rust/bin:$PATH /run/build/hdc-app/rust/bin/cargo build --release --locked -p hdc-app -p hdc-cli
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
       - install -Dm755 target/release/hdc /app/bin/hdc
       # Metadados freedesktop.
