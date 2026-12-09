@@ -64,8 +64,34 @@ jobs:
       - name: Dependências do frontend
         run: pnpm install --frozen-lockfile
 
+      # Escreve a chave .p8 do App Store Connect no local padrão que o
+      # tauri CLI procura (~/private_keys/AuthKey_<KEY_ID>.p8).
+      - name: Chave de notarização
+        if: runner.os == 'macOS'
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -n "$APPLE_API_KEY" ] && [ -n "$APPLE_API_KEY_P8" ]; then
+            mkdir -p ~/private_keys
+            printf '%s\n' "$APPLE_API_KEY_P8" > ~/private_keys/AuthKey_${APPLE_API_KEY}.p8
+            chmod 600 ~/private_keys/AuthKey_${APPLE_API_KEY}.p8
+            echo "chave AuthKey_${APPLE_API_KEY}.p8 pronta"
+          else
+            echo "::warning::Sem chave de notarização — DMG será só assinado"
+          fi
+
       - name: Build + bundle
         run: pnpm tauri build --target ${{ matrix.target }}
+        env:
+          # Assinatura + notarização macOS (só têm efeito nos jobs macOS;
+          # o tauri CLI importa o .p12 num keychain temporário e roda o
+          # notarytool ao final do bundle do DMG).
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
 
       - name: Publica artefatos
         uses: actions/upload-artifact@v4
