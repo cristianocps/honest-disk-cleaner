@@ -37,10 +37,13 @@ modules:
   - name: hdc-app
     buildsystem: simple
     sources:
-      - type: git
-        url: https://github.com/cristianocps/honest-disk-cleaner.git
-        tag: v0.1.0
+      # Source local: a action faz checkout do repo antes, então o path
+      # relativo ao manifest (packaging/flatpak/) aponta para a raiz.
+      - type: dir
+        path: ../..
     build-commands:
+      # Deps de sistema que o webkit2gtk-sys precisa (pkg-config + libs).
+      - dnf install -y pkg-config webkit2gtk4.1-devel libsoup3-devel openssl-devel || (apt-get update && apt-get install -y pkg-config libwebkit2gtk-4.1-dev libsoup-3.0-dev libssl-dev)
       # Frontend (Vite) — corepack lê a versão do pnpm de package.json.
       - corepack pnpm --dir app install --frozen-lockfile
       - corepack pnpm --dir app build
