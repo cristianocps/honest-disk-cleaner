@@ -44,12 +44,11 @@ modules:
     build-commands:
       # GNOME SDK 48 já inclui webkit2gtk-4.1, libsoup-3 e openssl — o
       # flatpak-builder não permite instalar pacotes dentro do sandbox.
-      # Força a versão exata do pnpm (lockfile exige 12.26.0, corepack pode
-      # resolver para outra). COREPACK_ENABLE_STRICT=0 permite override.
-      - corepack prepare pnpm@12.26.0 --activate
-      # Frontend (Vite) — corepack lê a versão do pnpm de package.json.
-      - corepack pnpm --dir app install --frozen-lockfile
-      - corepack pnpm --dir app build
+      # corepack pode resolver a versão errada do pnpm; instala globalmente.
+      - npm install -g pnpm@12.26.0
+      # Frontend (Vite).
+      - pnpm --dir app install --frozen-lockfile
+      - pnpm --dir app build
       # Binários Rust (GUI + CLI) — workspace Cargo gera em target/ na raiz.
       - cargo build --release --locked -p hdc-app -p hdc
       - install -Dm755 target/release/hdc-app /app/bin/hdc-app
