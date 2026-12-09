@@ -87,6 +87,10 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
+      # O container roda como root — evita "dubious ownership" do git.
+      - name: Git safe.directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       # Em dispatch manual, github.ref é 'main' — garante que estamos na tag
       # correta para o build (o checkout acima já faz isso, mas reforçamos).
       - name: Confirma ref
