@@ -50,20 +50,59 @@ GitHub Releases, DMG/MSI/Flatpak).
    - Certificados: **Apple Distribution** (assina o .app) e
      **Mac Installer Distribution** (assina o .pkg).
    - Provisioning profile Mac App Distribution para o App ID.
-4. **Build/empacotamento MAS** (novo job no release.yml, matriz macOS):
-   - `cargo tauri build -- --features mas` (ou `--features mas` via config),
-     sem o alvo DMG — apenas `.app`.
-   - `codesign --deep --force --options runtime --entitlements
-     app/src-tauri/entitlements.mas.plist --sign "Apple Distribution: …"`
-     (assinar frameworks/dylibs internos **antes** do bundle).
-   - `productbuild --component App.app /Applications --sign
-     "Mac Installer Distribution: …" HonestDiskCleaner.pkg`.
-   - Upload: `xcrun altool --upload-app --type macos -f pkg --apiKey …
-     --apiIssuer …` (mesma chave API já usada na notarização) ou Transporter.
-5. **Screenshots MAS** (obrigatório): 1280×800 ou 1440×900 — já temos a
-   automação por região de janela; refazer com o nome novo na janela.
-6. **Nome/janela**: no build MAS, título da janela e "About" como
-   "Honest Disk Cleaner" (productName alternativo via config de feature).
+4. ~~**Build/empacotamento MAS**~~ — **feito**: job `mas` em
+   `.github/workflows/release.yml` (ver seção "Publicação automática" abaixo).
+5. ~~**Screenshots MAS**~~ — **feito**: `appstore/screenshots/` (2560×1600).
+6. ~~**Nome/janela**~~ — **feito**: `tauri.mas.conf.json` sobrescreve
+   productName/título; a GUI adapta slogan/botão via `isMasBuild()`.
+
+## Publicação automática (CI)
+
+O job `mas` do `release.yml` roda em tag `v*` (ou dispatch manual) e faz, no
+runner `macos-latest`:
+
+1. Build universal (arm64 + x86_64): `pnpm tauri build --target
+   universal-apple-darwin --bundles app --config src-tauri/tauri.mas.conf.json
+   -- --features mas` (assinatura ad-hoc nesse estágio).
+2. Keychain temporário com os dois certificados MAS (criado, populado e
+   destruído no próprio job).
+3. Embute `embedded.provisionprofile` e assina o `.app` com
+   `codesign --force --deep --options runtime --entitlements
+   src-tauri/entitlements.mas.plist --sign "$MAS_APP_SIGNING_IDENTITY"`.
+4. `productbuild --component … --sign "$MAS_INSTALLER_SIGNING_IDENTITY"` →
+   `HonestDiskCleaner-<tag>.pkg` (também publicado como artifact `mas-pkg`).
+5. Upload à App Store Connect: `xcrun altool --upload-app --type macos
+   --apiKey … --apiIssuer …` (a chave `.p8` vai para `~/private_keys/`, onde o
+   altool procura). O build aparece no ASC para anexar à versão e submeter.
+
+### Secrets necessários no GitHub (repo → Settings → Secrets)
+
+| Secret | Conteúdo |
+|---|---|
+| `MAS_APP_CERTIFICATE` | p12 base64 do cert. **Mac App Distribution** (`base64 -i app.p12 \| pbcopy`) |
+| `MAS_APP_CERTIFICATE_PASSWORD` | senha do p12 acima |
+| `MAS_APP_SIGNING_IDENTITY` | `3rd Party Mac Developer Application: Cristiano Silva (6V68Y3487N)` |
+| `MAS_INSTALLER_CERTIFICATE` | p12 base64 do cert. **Mac Installer Distribution** |
+| `MAS_INSTALLER_CERTIFICATE_PASSWORD` | senha do p12 acima |
+| `MAS_INSTALLER_SIGNING_IDENTITY` | `3rd Party Mac Developer Installer: Cristiano Silva (6V68Y3487N)` |
+| `MAS_PROVISIONING_PROFILE` | base64 do `.provisionprofile` MAS |
+| `APPLE_API_KEY` / `APPLE_API_ISSUER` / `APPLE_API_KEY_P8` | já usados na notarização (reutilizados no upload) |
+
+Exportar a partir do keychain local:
+
+```sh
+security find-certificate -c "3rd Party Mac Developer Application" \
+  -p ~/Library/Keychains/login.keychain-db  # confere presença
+# Keychain Access → exportar cada cert (+ chave privada) como .p12, depois:
+base64 -i app_dist.p12 | pbcopy        # → MAS_APP_CERTIFICATE
+base64 -i installer_dist.p12 | pbcopy  # → MAS_INSTALLER_CERTIFICATE
+base64 -i "$HOME/Library/MobileDevice/Provisioning Profiles/7e5ac619-ec39-48ae-a220-716bb0fab330.provisionprofile" | pbcopy
+# → MAS_PROVISIONING_PROFILE
+```
+
+> A versão da loja vem de `app/src-tauri/tauri.mas.conf.json` (`version`),
+> **independente da tag do GitHub** — incrementar a cada build enviado à
+> revisão (ex.: 1.0.0 → 1.0.1).
 
 ## Checklist do titular (App Store Connect) — não automatizável
 
