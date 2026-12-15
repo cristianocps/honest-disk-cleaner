@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ThemeProvider } from "@/lib/theme";
 import { cleanSelected, getConfig, isTauri } from "@/lib/ipc";
+import { applyLocalePreference } from "@/lib/i18n";
 import type { AppConfig, Finding, Report } from "@/lib/types";
 import { WelcomeScreen } from "@/screens/Welcome";
 import { ScanningScreen } from "@/screens/Scanning";
@@ -30,6 +31,7 @@ const defaultConfig: AppConfig = {
   oldFileDays: 365,
   staleProjectDays: 90,
   categories: ["dev-artifacts", "package-caches", "system-caches", "trash"],
+  locale: null,
 };
 
 export default function App() {
@@ -43,7 +45,10 @@ export default function App() {
 
   useEffect(() => {
     getConfig()
-      .then(setConfig)
+      .then((cfg) => {
+        setConfig(cfg);
+        void applyLocalePreference(cfg.locale ?? null);
+      })
       .catch(() => {});
   }, []);
 

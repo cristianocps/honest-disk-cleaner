@@ -1,0 +1,221 @@
+{
+  "common": {
+    "back": "戻る",
+    "cancel": "キャンセル",
+    "close": "閉じる"
+  },
+  "brand": {
+    "sloganMas": "広告なし・ごまかしなしの、正直なディスククリーナー。",
+    "cleanAllMas": "今すぐすべてクリーンアップ"
+  },
+  "welcome": {
+    "treemapAria": "ディスクマップ",
+    "treemapTitle": "ディスクマップ — 容量がどこにあるか",
+    "settingsAria": "設定",
+    "settingsTitle": "スケジュール、除外、上限",
+    "pendingFound": "スケジュールスキャンが <b>{{bytes}}</b> の回収可能な領域を検出しました — タップして確認・承認。",
+    "lastFreed": "前回のクリーンアップで <b>{{bytes}}</b> を解放しました。お見事です。",
+    "historyLine_one": "{{count}} 回のクリーンアップ · 合計 <b>{{bytes}}</b> を解放",
+    "historyLine_other": "{{count}} 回のクリーンアップ · 合計 <b>{{bytes}}</b> を解放",
+    "scheduleActive": "スケジュール有効",
+    "whatToLookFor": "検出対象",
+    "nothingRemoved": "あなたの確認なしに削除されることはありません",
+    "optInBadge": "低速",
+    "cleanAllTitle": "スキャンして全項目を確認なしでゴミ箱へ。ゴミ箱から復元できます。",
+    "startScan": "スキャン開始"
+  },
+  "scanning": {
+    "foundSoFar": "これまでの検出数",
+    "phase": {
+      "preparing": "準備中",
+      "walking": "ディレクトリを走査中",
+      "sizing": "サイズを計測中",
+      "hashing": "ハッシュを比較中",
+      "done": "完了"
+    },
+    "scanningNow": "スキャン中",
+    "waiting": "スキャン待ち…",
+    "dirs": "ディレクトリ",
+    "files": "ファイル",
+    "error": "スキャンエラー: {{message}}",
+    "cancel": "スキャンをキャンセル"
+  },
+  "results": {
+    "recoverable": "回収可能",
+    "allCategories": "すべてのカテゴリ",
+    "items_one": "{{count}} 項目",
+    "items_other": "{{count}} 項目",
+    "requireCaution_one": "{{count}} 件は要注意",
+    "requireCaution_other": "{{count}} 件は要注意",
+    "selected": "選択中: <b>{{bytes}}</b>",
+    "files_one": "{{count}} ファイル",
+    "files_other": "{{count}} ファイル",
+    "duplicateGroup": "グループ #{{id}}",
+    "stale_one": "{{count}} 日間放置されたプロジェクト",
+    "stale_other": "{{count}} 日間放置されたプロジェクト",
+    "ignoreTitle": "今後のスキャンでこのパスを除外",
+    "emptyCategory": "このカテゴリには何もありません。ディスクが喜んでいます。",
+    "reviewNote": "「要確認」項目はデフォルトで未選択です",
+    "reviewCleanup": "{{bytes}} のクリーンアップを確認",
+    "toggle": "切り替え",
+    "risk": {
+      "safe": "安全",
+      "review": "要確認",
+      "caution": "注意"
+    }
+  },
+  "confirm": {
+    "title": "クリーンアップの確認",
+    "itemsSelected_one": "{{count}} 項目を選択中",
+    "itemsSelected_other": "{{count}} 項目を選択中",
+    "caution_one": "{{count}} 件は要注意",
+    "caution_other": "{{count}} 件は要注意",
+    "modeTrash": "ゴミ箱",
+    "modeTrashDesc": "あとから復元できます",
+    "modePermanent": "完全削除",
+    "modePermanentDesc": "元に戻せません。ゴミ箱も経由しません",
+    "modeDryRun": "ドライラン",
+    "modeDryRunDesc": "結果をシミュレートするだけ",
+    "itemsToRemove": "削除する項目",
+    "simulation": "シミュレーション: {{ok}}/{{total}} 件 OK",
+    "wouldRemove": "削除可能",
+    "wouldFail": "失敗の可能性",
+    "simulationDone": "シミュレーション完了 — 本番実行できます。",
+    "dryRunHint": "迷ったら、まずドライランを実行しましょう。",
+    "deletePermanently": "完全に削除",
+    "moveToTrash": "ゴミ箱へ移動"
+  },
+  "settings": {
+    "title": "設定",
+    "subtitle": "次回のスキャンから適用されます。",
+    "schedule": "スケジュールクリーンアップ",
+    "scheduleToggleAria": "スケジュールクリーンアップを有効化",
+    "every": "毎週",
+    "at": "",
+    "hourSuffix": "時",
+    "weekdayAria": "曜日",
+    "hourAria": "時刻",
+    "modeNotify": "承認制",
+    "modeNotifyDesc": "スキャンして通知。アプリで承認します",
+    "modeAuto": "自動",
+    "modeAutoDesc": "安全な項目（ゴミ箱）のみクリーンアップ",
+    "agentInstalled": "macOS にエージェントをインストール済み（LaunchAgent）。アプリを閉じていても実行されます。",
+    "agentInstalling": "インストール中…",
+    "categoriesTitle": "スキャンカテゴリ",
+    "categoriesDesc": "各スキャンの検出対象。低速なカテゴリはデフォルトでオフです。",
+    "slowBadge": "（低速）",
+    "categoryAria": "カテゴリ: {{title}}",
+    "largeFiles": "大きなファイル",
+    "minSize": "最小サイズ",
+    "largeAria": "大きなファイルのしきい値（MB）",
+    "oldFiles": "古いファイル",
+    "daysNoAccess": "未アクセス日数",
+    "daysValue_one": "{{count}} 日",
+    "daysValue_other": "{{count}} 日",
+    "oldAria": "古いファイルとみなす日数",
+    "ignoredTitle": "除外",
+    "ignoredDesc": "すべてのスキャンから除外する glob パターン（例: <c1>**/.venv</c1>、<c2>~/project/**</c2>）。結果画面から個別に除外することもできます。",
+    "newPatternAria": "新しい除外パターン",
+    "add": "追加",
+    "noPatterns": "パターンなし — すべてがスキャン対象です。",
+    "removePatternAria": "パターン {{pattern}} を削除",
+    "footer": "あなたの確認なしに削除されることはありません。",
+    "language": "言語",
+    "languageDesc": "インターフェースの言語",
+    "languageSystem": "自動（システム）"
+  },
+  "treemap": {
+    "title": "ディスクマップ",
+    "subtitle": "容量がどこにあるか。ブロックをクリックするとフォルダに入ります。",
+    "measuring": "{{path}} を計測中…",
+    "emptyFolder": "空のフォルダ",
+    "folder": "フォルダ",
+    "looseFiles": "単体ファイル"
+  },
+  "theme": {
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム",
+    "aria": "テーマ: {{theme}}。クリックで切り替え。",
+    "title": "テーマ: {{theme}}"
+  },
+  "weekdays": {
+    "0": "日曜日",
+    "1": "月曜日",
+    "2": "火曜日",
+    "3": "水曜日",
+    "4": "木曜日",
+    "5": "金曜日",
+    "6": "土曜日"
+  },
+  "categories": {
+    "dev-artifacts": {
+      "title": "開発成果物",
+      "description": "node_modules、target、venv、dist など再生成可能なプロジェクトのディレクトリ。"
+    },
+    "package-caches": {
+      "title": "パッケージマネージャーのキャッシュ",
+      "description": "npm、pnpm、yarn、pip、cargo、go、maven などのローカルキャッシュ。"
+    },
+    "system-caches": {
+      "title": "システムキャッシュ",
+      "description": "アプリと OS のキャッシュ。"
+    },
+    "trash": {
+      "title": "ゴミ箱",
+      "description": "システムのゴミ箱にある項目。"
+    },
+    "large-files": {
+      "title": "大きなファイル",
+      "description": "設定したサイズ上限を超えるファイル。"
+    },
+    "old-files": {
+      "title": "古いファイル",
+      "description": "設定した期間を超えてアクセスのないファイル。"
+    },
+    "duplicates": {
+      "title": "重複ファイル",
+      "description": "内容が同一のファイル（blake3 ハッシュ）。"
+    }
+  },
+  "reasons": {
+    "node-modules": "Node.js の依存関係（npm/pnpm/yarn install で再インストール可能）",
+    "rust-target": "Rust のビルド成果物（cargo build で再生成）",
+    "python-venv": "Python 仮想環境（再作成可能）",
+    "python-bytecode": "キャッシュされた Python バイトコード",
+    "frontend-build": "フロントエンドのビルド出力（再生成可能）",
+    "cocoapods": "CocoaPods の依存関係（pod install で再インストール可能）",
+    "xcode-derived-data": "Xcode のビルドデータ",
+    "gradle-project-cache": "プロジェクトの Gradle ビルドキャッシュ",
+    "python-tool-cache": "Python ツールのキャッシュ",
+    "dart-tool": "プロジェクトの Dart/Flutter 成果物",
+    "php-vendor": "PHP の依存関係（composer install で再インストール可能）",
+    "zig-build": "Zig のビルド成果物",
+    "npm-cache": "npm キャッシュ",
+    "yarn-cache": "Yarn キャッシュ",
+    "pnpm-store": "pnpm ストア",
+    "pip-cache": "pip キャッシュ",
+    "uv-cache": "uv キャッシュ",
+    "poetry-cache": "Poetry キャッシュ",
+    "cargo-registry": "Cargo レジストリキャッシュ",
+    "cargo-git-cache": "Cargo git キャッシュ",
+    "rustc-cache": "rustc キャッシュ",
+    "go-mod-cache": "Go モジュールキャッシュ",
+    "maven-repository": "Maven ローカルリポジトリ",
+    "gradle-cache": "Gradle キャッシュ",
+    "ivy-cache": "Ivy/sbt キャッシュ",
+    "nuget-cache": "NuGet キャッシュ",
+    "gem-cache": "Ruby gems キャッシュ",
+    "composer-cache": "Composer キャッシュ",
+    "homebrew-cache": "Homebrew キャッシュ",
+    "deno-cache": "Deno キャッシュ",
+    "bun-cache": "Bun キャッシュ",
+    "app-caches": "アプリのキャッシュ",
+    "app-logs": "アプリのログ",
+    "temp-files": "一時ファイル",
+    "trash": "システムのゴミ箱",
+    "large-file": "{{size}} のファイル（上限: {{limit}}）",
+    "old-file": "{{days}} 日以上アクセスなし",
+    "duplicate": "同一ファイル {{count}} 件のグループ"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "common": {
+    "back": "Indietro",
+    "cancel": "Annulla",
+    "close": "Chiudi"
+  },
+  "brand": {
+    "sloganMas": "Pulizia del disco onesta, senza pubblicità e senza trucchi.",
+    "cleanAllMas": "Pulisci tutto ora"
+  },
+  "welcome": {
+    "treemapAria": "Mappa del disco",
+    "treemapTitle": "Mappa del disco — dove sta lo spazio",
+    "settingsAria": "Impostazioni",
+    "settingsTitle": "Pianificazione, ignorati e limiti",
+    "pendingFound": "La scansione programmata ha trovato <b>{{bytes}}</b> recuperabili — tocca per rivedere e approvare.",
+    "lastFreed": "L’ultima pulizia ha liberato <b>{{bytes}}</b>. Ottimo lavoro.",
+    "historyLine_one": "{{count}} pulizia · <b>{{bytes}}</b> liberati in totale",
+    "historyLine_other": "{{count}} pulizie · <b>{{bytes}}</b> liberati in totale",
+    "scheduleActive": "pianificazione attiva",
+    "whatToLookFor": "Cosa cercare",
+    "nothingRemoved": "nulla viene rimosso senza la tua conferma",
+    "optInBadge": "più lento",
+    "cleanAllTitle": "Scansiona e sposta TUTTO nel cestino, senza revisione. Recuperabile dal cestino.",
+    "startScan": "Avvia scansione"
+  },
+  "scanning": {
+    "foundSoFar": "elementi trovati finora",
+    "phase": {
+      "preparing": "Preparazione",
+      "walking": "Esplorazione delle cartelle",
+      "sizing": "Misurazione delle dimensioni",
+      "hashing": "Confronto degli hash",
+      "done": "Completato"
+    },
+    "scanningNow": "Scansione in corso",
+    "waiting": "in attesa della scansione…",
+    "dirs": "cartelle",
+    "files": "file",
+    "error": "Errore nella scansione: {{message}}",
+    "cancel": "Annulla scansione"
+  },
+  "results": {
+    "recoverable": "recuperabili",
+    "allCategories": "Tutte le categorie",
+    "items_one": "{{count}} elemento",
+    "items_other": "{{count}} elementi",
+    "requireCaution_one": "{{count}} richiede cautela",
+    "requireCaution_other": "{{count}} richiedono cautela",
+    "selected": "selezionato: <b>{{bytes}}</b>",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} file",
+    "duplicateGroup": "gruppo #{{id}}",
+    "stale_one": "progetto fermo da {{count}} giorno",
+    "stale_other": "progetto fermo da {{count}} giorni",
+    "ignoreTitle": "Ignora questo percorso nelle prossime scansioni",
+    "emptyCategory": "Niente in questa categoria. Il tuo disco ringrazia.",
+    "reviewNote": "gli elementi «da rivedere» sono deselezionati di default",
+    "reviewCleanup": "Rivedi pulizia di {{bytes}}",
+    "toggle": "inverti",
+    "risk": {
+      "safe": "Sicuro",
+      "review": "Da rivedere",
+      "caution": "Cautela"
+    }
+  },
+  "confirm": {
+    "title": "Conferma pulizia",
+    "itemsSelected_one": "{{count}} elemento selezionato",
+    "itemsSelected_other": "{{count}} elementi selezionati",
+    "caution_one": "{{count}} richiede cautela",
+    "caution_other": "{{count}} richiedono cautela",
+    "modeTrash": "Cestino",
+    "modeTrashDesc": "Recuperabile in seguito",
+    "modePermanent": "Definitiva",
+    "modePermanentDesc": "Senza ritorno, senza cestino",
+    "modeDryRun": "Dry-run",
+    "modeDryRunDesc": "Simula solo il risultato",
+    "itemsToRemove": "Elementi da rimuovere",
+    "simulation": "simulazione: {{ok}}/{{total}} ok",
+    "wouldRemove": "verrebbe rimosso",
+    "wouldFail": "fallirebbe",
+    "simulationDone": "Simulazione completata — puoi eseguirla davvero.",
+    "dryRunHint": "In dubbio? Esegui prima un dry-run.",
+    "deletePermanently": "Elimina definitivamente",
+    "moveToTrash": "Sposta nel cestino"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "subtitle": "Applicate alle prossime scansioni.",
+    "schedule": "Pulizia programmata",
+    "scheduleToggleAria": "Attiva pulizia programmata",
+    "every": "Ogni",
+    "at": "alle",
+    "hourSuffix": "",
+    "weekdayAria": "Giorno della settimana",
+    "hourAria": "Ora del giorno",
+    "modeNotify": "Con approvazione",
+    "modeNotifyDesc": "Scansiona e notifica; approvi nell’app",
+    "modeAuto": "Automatica",
+    "modeAutoDesc": "Pulisce solo gli elementi sicuri (cestino)",
+    "agentInstalled": "Agente installato su macOS (LaunchAgent). Funziona anche ad app chiusa.",
+    "agentInstalling": "Installazione…",
+    "categoriesTitle": "Categorie della scansione",
+    "categoriesDesc": "Cosa cercare a ogni scansione. Le categorie lente sono disattivate di default.",
+    "slowBadge": "(lento)",
+    "categoryAria": "Categoria {{title}}",
+    "largeFiles": "File grandi",
+    "minSize": "Dimensione minima",
+    "largeAria": "Soglia dei file grandi in MB",
+    "oldFiles": "File vecchi",
+    "daysNoAccess": "Giorni senza accesso",
+    "daysValue_one": "{{count}} giorno",
+    "daysValue_other": "{{count}} giorni",
+    "oldAria": "Età minima dei file vecchi in giorni",
+    "ignoredTitle": "Ignorati",
+    "ignoredDesc": "Pattern glob esclusi da ogni scansione (es. <c1>**/.venv</c1>, <c2>~/progetto/**</c2>). Puoi anche ignorare un elemento direttamente dalla schermata dei risultati.",
+    "newPatternAria": "Nuovo pattern da ignorare",
+    "add": "Aggiungi",
+    "noPatterns": "Nessun pattern — viene scansionato tutto.",
+    "removePatternAria": "Rimuovi il pattern {{pattern}}",
+    "footer": "nulla viene rimosso senza la tua conferma.",
+    "language": "Lingua",
+    "languageDesc": "Lingua dell’interfaccia",
+    "languageSystem": "Automatica (sistema)"
+  },
+  "treemap": {
+    "title": "Mappa del disco",
+    "subtitle": "Dove sta lo spazio. Clicca un blocco per entrare nella cartella.",
+    "measuring": "misurazione di {{path}}…",
+    "emptyFolder": "cartella vuota",
+    "folder": "cartella",
+    "looseFiles": "file sparsi"
+  },
+  "theme": {
+    "light": "chiaro",
+    "dark": "scuro",
+    "system": "sistema",
+    "aria": "Tema: {{theme}}. Clicca per cambiare.",
+    "title": "Tema: {{theme}}"
+  },
+  "weekdays": {
+    "0": "domenica",
+    "1": "lunedì",
+    "2": "martedì",
+    "3": "mercoledì",
+    "4": "giovedì",
+    "5": "venerdì",
+    "6": "sabato"
+  },
+  "categories": {
+    "dev-artifacts": {
+      "title": "Artefatti di sviluppo",
+      "description": "node_modules, target, venv, dist e altre cartelle rigenerabili dei progetti."
+    },
+    "package-caches": {
+      "title": "Cache dei gestori di pacchetti",
+      "description": "Cache locali di npm, pnpm, yarn, pip, cargo, go, maven e simili."
+    },
+    "system-caches": {
+      "title": "Cache di sistema",
+      "description": "Cache delle applicazioni e del sistema operativo."
+    },
+    "trash": {
+      "title": "Cestino",
+      "description": "Elementi nel cestino di sistema."
+    },
+    "large-files": {
+      "title": "File grandi",
+      "description": "File oltre il limite di dimensione configurato."
+    },
+    "old-files": {
+      "title": "File vecchi",
+      "description": "File senza accesso da più tempo del limite configurato."
+    },
+    "duplicates": {
+      "title": "Duplicati",
+      "description": "File con contenuto identico (hash blake3)."
+    }
+  },
+  "reasons": {
+    "node-modules": "dipendenze Node.js (reinstallabili con npm/pnpm/yarn install)",
+    "rust-target": "artefatti di build Rust (rigenerati con cargo build)",
+    "python-venv": "ambiente virtuale Python (ricreabile)",
+    "python-bytecode": "bytecode Python in cache",
+    "frontend-build": "output di build frontend (rigenerabile)",
+    "cocoapods": "dipendenze CocoaPods (reinstallabili con pod install)",
+    "xcode-derived-data": "dati di build di Xcode",
+    "gradle-project-cache": "cache di build Gradle del progetto",
+    "python-tool-cache": "cache degli strumenti Python",
+    "dart-tool": "artefatti Dart/Flutter del progetto",
+    "php-vendor": "dipendenze PHP (reinstallabili con composer install)",
+    "zig-build": "artefatti di build Zig",
+    "npm-cache": "cache di npm",
+    "yarn-cache": "cache di Yarn",
+    "pnpm-store": "store di pnpm",
+    "pip-cache": "cache di pip",
+    "uv-cache": "cache di uv",
+    "poetry-cache": "cache di Poetry",
+    "cargo-registry": "cache del registry di Cargo",
+    "cargo-git-cache": "cache git di Cargo",
+    "rustc-cache": "cache di rustc",
+    "go-mod-cache": "cache dei moduli Go",
+    "maven-repository": "repository locale Maven",
+    "gradle-cache": "cache di Gradle",
+    "ivy-cache": "cache di Ivy/sbt",
+    "nuget-cache": "cache di NuGet",
+    "gem-cache": "cache delle gem di Ruby",
+    "composer-cache": "cache di Composer",
+    "homebrew-cache": "cache di Homebrew",
+    "deno-cache": "cache di Deno",
+    "bun-cache": "cache di Bun",
+    "app-caches": "cache delle applicazioni",
+    "app-logs": "log delle applicazioni",
+    "temp-files": "file temporanei",
+    "trash": "cestino di sistema",
+    "large-file": "file di {{size}} (limite: {{limit}})",
+    "old-file": "senza accesso da più di {{days}} giorni",
+    "duplicate": "gruppo di {{count}} file identici"
+  }
+}

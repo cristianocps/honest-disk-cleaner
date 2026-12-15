@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { AlertTriangle, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { addIgnorePattern } from "@/lib/ipc";
 import { FindingIcon } from "@/components/FindingIcon";
+import { categoryTitle, findingReason } from "@/lib/categoryI18n";
 import { formatBytes, shortenPath } from "@/lib/utils";
 import type { CategoryKind, Report, Risk } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -20,10 +22,10 @@ const CHART_COLORS: Record<CategoryKind, string> = {
   duplicates: "var(--chart-7)",
 };
 
-const RISK_BADGE: Record<Risk, { label: string; variant: "success" | "secondary" | "warning" }> = {
-  safe: { label: "Seguro", variant: "success" },
-  review: { label: "Revisar", variant: "secondary" },
-  caution: { label: "Cautela", variant: "warning" },
+const RISK_VARIANT: Record<Risk, "success" | "secondary" | "warning"> = {
+  safe: "success",
+  review: "secondary",
+  caution: "warning",
 };
 
 export function ResultsScreen({
@@ -39,6 +41,7 @@ export function ResultsScreen({
   onIgnore: (path: string) => void;
   onProceed: () => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [activeCategory, setActiveCategory] = useState<CategoryKind | "all">("all");
 
   const ignore = async (path: string) => {
@@ -55,11 +58,12 @@ export function ResultsScreen({
   const chartData = useMemo(
     () =>
       report.summaries.map((s) => ({
-        name: s.category.title,
+        name: categoryTitle(s.category, t),
         kind: s.category.kind,
         value: s.total_bytes,
       })),
-    [report],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [report, i18n.language],
   );
 
   const visibleFindings = useMemo(
@@ -132,7 +136,7 @@ export function ResultsScreen({
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="tabular text-xl font-bold">{formatBytes(report.total_bytes)}</span>
-                <span className="text-[11px] text-muted-foreground">recuperáveis</span>
+                <span className="text-[11px] text-muted-foreground">{t("results.recoverable")}</span>
               </div>
             </div>
           </div>
@@ -142,7 +146,7 @@ export function ResultsScreen({
               <CategoryRow
                 active={activeCategory === "all"}
                 color="var(--foreground)"
-                title="Todas as categorias"
+                title={t("results.allCategories")}
                 bytes={report.total_bytes}
                 count={report.findings.length}
                 onClick={() => setActiveCategory("all")}
@@ -152,7 +156,7 @@ export function ResultsScreen({
                   <CategoryRow
                     active={activeCategory === s.category.kind}
                     color={CHART_COLORS[s.category.kind]}
-                    title={s.category.title}
+                    title={categoryTitle(s.category, t)}
                     bytes={s.total_bytes}
                     count={s.item_count}
                     onClick={() => setActiveCategory(s.category.kind)}
@@ -168,23 +172,25 @@ export function ResultsScreen({
         <div className="animate-fade-up glass flex min-h-0 flex-col overflow-hidden rounded-2xl border" style={{ animationDelay: "60ms" }}>
           <div className="flex shrink-0 items-center justify-between border-b px-4 py-2.5">
             <div className="text-sm font-medium">
-              {visibleFindings.length}{" "}
-              {visibleFindings.length === 1 ? "item" : "itens"}
+              {t("results.items", { count: visibleFindings.length })}
               {cautionCount > 0 && (
                 <span className="ml-2 inline-flex items-center gap-1 text-xs text-warning">
                   <AlertTriangle className="h-3 w-3" />
-                  {cautionCount} requer(em) cautela
+                  {t("results.requireCaution", { count: cautionCount })}
                 </span>
               )}
             </div>
             <div className="tabular text-sm text-muted-foreground">
-              selecionado: <span className="font-medium text-foreground">{formatBytes(selectedBytes)}</span>
+              <Trans
+                i18nKey="results.selected"
+                values={{ bytes: formatBytes(selectedBytes) }}
+                components={{ b: <span className="font-medium text-foreground" /> }}
+              />
             </div>
           </div>
           <ScrollArea className="min-h-0 flex-1">
             <ul className="divide-y divide-border/60">
               {visibleFindings.map((f) => {
-                const risk = RISK_BADGE[f.risk];
                 const checked = selected.has(f.path);
                 return (
                   <li
@@ -203,26 +209,28 @@ export function ResultsScreen({
                         {shortenPath(f.path, 72)}
                       </div>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                        <Badge variant={risk.variant}>{risk.label}</Badge>
-                        <span className="truncate">{f.reason}</span>
+                        <Badge variant={RISK_VARIANT[f.risk]}>{t(`results.risk.${f.risk}`)}</Badge>
+                        <span className="truncate">{findingReason(f, t)}</span>
                         {f.duplicate_group != null && (
-                          <span className="shrink-0">· grupo #{f.duplicate_group}</span>
+                          <span className="shrink-0">
+                            · {t("results.duplicateGroup", { id: f.duplicate_group })}
+                          </span>
                         )}
                         {f.file_count > 1 && (
                           <span className="shrink-0">
-                            · {f.file_count.toLocaleString("pt-BR")} arquivos
+                            · {t("results.files", { count: f.file_count })}
                           </span>
                         )}
                         {f.stale_days != null && (
                           <span className="shrink-0 text-chart-5">
-                            · projeto parado há {f.stale_days} dias
+                            · {t("results.stale", { count: f.stale_days })}
                           </span>
                         )}
                       </div>
                     </div>
                     <button
                       type="button"
-                      title="Ignorar este caminho em scans futuros"
+                      title={t("results.ignoreTitle")}
                       className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -240,7 +248,7 @@ export function ResultsScreen({
               {visibleFindings.length === 0 && (
                 <li className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted-foreground">
                   <ShieldCheck className="h-8 w-8 text-chart-6" />
-                  Nada nesta categoria. Seu disco agradece.
+                  {t("results.emptyCategory")}
                 </li>
               )}
             </ul>
@@ -251,10 +259,10 @@ export function ResultsScreen({
       <div className="flex shrink-0 items-center justify-between border-t px-6 py-3">
         <div className="text-sm text-muted-foreground">
           <Eye className="mr-1 inline h-4 w-4" />
-          itens “revisar” vêm desmarcados por padrão
+          {t("results.reviewNote")}
         </div>
         <Button size="lg" className="shrink-0 rounded-xl" disabled={selected.size === 0} onClick={onProceed}>
-          Revisar limpeza de {formatBytes(selectedBytes)}
+          {t("results.reviewCleanup", { bytes: formatBytes(selectedBytes) })}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
@@ -279,6 +287,7 @@ function CategoryRow({
   onClick: () => void;
   onToggleAll?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors cursor-pointer ${active ? "border-primary/60 bg-accent/40" : "hover:bg-accent/30"}`}
@@ -298,7 +307,7 @@ function CategoryRow({
             onToggleAll();
           }}
         >
-          alternar
+          {t("results.toggle")}
         </Button>
       )}
     </div>

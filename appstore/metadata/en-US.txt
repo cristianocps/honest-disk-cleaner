@@ -1,0 +1,56 @@
+NAME (30 chars max)
+Honest Disk Cleaner
+
+SUBTITLE (30 chars max)
+Honest disk cleaning
+
+PROMOTIONAL TEXT (170 chars max)
+No ads, no subscriptions, no scare tactics: an honest scan of your disk,
+everything goes to the Trash, and nothing is deleted without your confirmation.
+Pay once.
+
+KEYWORDS (100 chars max)
+disk,cleaner,cache,storage,cleanup,node_modules,xcode,duplicates,developer,trash
+
+DESCRIPTION (4000 chars max)
+Honest Disk Cleaner does exactly what the name says — and nothing else. No
+ads, no subscriptions, no mysterious "optimizations", no scare screens. You
+pay once and the app is yours.
+
+WHAT IT DOES
+• Scans your Mac in seconds and shows, with real numbers, what is taking up
+  space
+• Finds development artifacts: node_modules, Rust target dirs, .venv, frontend
+  builds, Xcode DerivedData, Gradle caches, PHP vendor dirs, Zig build
+  artifacts and more
+• Locates package manager caches: npm, pnpm, yarn, pip, uv, Poetry, Cargo and
+  Homebrew
+• Shows how much space your Trash is holding before you decide to empty it
+• Optionally — you enable each category in Settings: large files, old files
+  and duplicate files
+• Visual disk map (treemap) to understand where your space went
+• Detailed report for every finding, with size, file count and reason
+
+HONESTY AS A FEATURE
+• Nothing is deleted without your confirmation. Nothing.
+• Everything goes to the Trash by default — you can undo it
+• You choose exactly which folders the app may analyze, and macOS enforces
+  that it touches nothing else (App Sandbox)
+• Safety protections: it never removes installed applications or managed
+  toolchains (nvm, pyenv, rustup and friends), and never follows symbolic
+  links
+• Open source: audit on GitHub what the app does with your files
+
+NO CATCHES
+• Pay once. No subscription, no in-app purchases, no ads, no telemetry, no
+  tracking
+• It does not invent problems to scare you
+• It does not promise to "speed up" your Mac — it frees up space, that's all
+
+Built for developers, and for everyone tired of disk cleaners full of tricks.
+
+CATEGORY
+Utilities
+
+PRICE
+Tier 5 (USD 4.99)

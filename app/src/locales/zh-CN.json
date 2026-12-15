@@ -1,0 +1,221 @@
+{
+  "common": {
+    "back": "返回",
+    "cancel": "取消",
+    "close": "关闭"
+  },
+  "brand": {
+    "sloganMas": "诚实的磁盘清理，没有广告，没有套路。",
+    "cleanAllMas": "立即清理全部"
+  },
+  "welcome": {
+    "treemapAria": "磁盘地图",
+    "treemapTitle": "磁盘地图 — 空间都去哪儿了",
+    "settingsAria": "设置",
+    "settingsTitle": "计划任务、忽略规则和上限",
+    "pendingFound": "计划扫描发现了 <b>{{bytes}}</b> 可回收空间 — 点按以查看并批准。",
+    "lastFreed": "上次清理释放了 <b>{{bytes}}</b>。干得漂亮。",
+    "historyLine_one": "{{count}} 次清理 · 共释放 <b>{{bytes}}</b>",
+    "historyLine_other": "{{count}} 次清理 · 共释放 <b>{{bytes}}</b>",
+    "scheduleActive": "计划任务已开启",
+    "whatToLookFor": "要查找什么",
+    "nothingRemoved": "未经你确认不会删除任何内容",
+    "optInBadge": "较慢",
+    "cleanAllTitle": "扫描并把所有项目直接移入废纸篓，不做确认。可从废纸篓恢复。",
+    "startScan": "开始扫描"
+  },
+  "scanning": {
+    "foundSoFar": "目前已发现",
+    "phase": {
+      "preparing": "正在准备",
+      "walking": "正在遍历目录",
+      "sizing": "正在计算大小",
+      "hashing": "正在比对哈希",
+      "done": "完成"
+    },
+    "scanningNow": "正在扫描",
+    "waiting": "等待扫描…",
+    "dirs": "个目录",
+    "files": "个文件",
+    "error": "扫描出错：{{message}}",
+    "cancel": "取消扫描"
+  },
+  "results": {
+    "recoverable": "可回收",
+    "allCategories": "所有类别",
+    "items_one": "{{count}} 个项目",
+    "items_other": "{{count}} 个项目",
+    "requireCaution_one": "{{count}} 个项目需谨慎",
+    "requireCaution_other": "{{count}} 个项目需谨慎",
+    "selected": "已选：<b>{{bytes}}</b>",
+    "files_one": "{{count}} 个文件",
+    "files_other": "{{count}} 个文件",
+    "duplicateGroup": "分组 #{{id}}",
+    "stale_one": "项目已闲置 {{count}} 天",
+    "stale_other": "项目已闲置 {{count}} 天",
+    "ignoreTitle": "在以后的扫描中忽略此路径",
+    "emptyCategory": "这个类别里什么都没有。你的磁盘很感激。",
+    "reviewNote": "“待确认”项目默认不勾选",
+    "reviewCleanup": "确认清理 {{bytes}}",
+    "toggle": "切换",
+    "risk": {
+      "safe": "安全",
+      "review": "待确认",
+      "caution": "谨慎"
+    }
+  },
+  "confirm": {
+    "title": "确认清理",
+    "itemsSelected_one": "已选择 {{count}} 个项目",
+    "itemsSelected_other": "已选择 {{count}} 个项目",
+    "caution_one": "{{count}} 个项目需谨慎",
+    "caution_other": "{{count}} 个项目需谨慎",
+    "modeTrash": "废纸篓",
+    "modeTrashDesc": "之后还能恢复",
+    "modePermanent": "永久删除",
+    "modePermanentDesc": "不可撤销，不经过废纸篓",
+    "modeDryRun": "演练",
+    "modeDryRunDesc": "只模拟结果",
+    "itemsToRemove": "待删除项目",
+    "simulation": "模拟结果：{{ok}}/{{total}} 正常",
+    "wouldRemove": "将被删除",
+    "wouldFail": "将会失败",
+    "simulationDone": "模拟完成 — 可以真正执行了。",
+    "dryRunHint": "拿不准？先跑一次演练。",
+    "deletePermanently": "永久删除",
+    "moveToTrash": "移入废纸篓"
+  },
+  "settings": {
+    "title": "设置",
+    "subtitle": "应用于之后的扫描。",
+    "schedule": "定时清理",
+    "scheduleToggleAria": "启用定时清理",
+    "every": "每周",
+    "at": "",
+    "hourSuffix": "点",
+    "weekdayAria": "星期几",
+    "hourAria": "小时",
+    "modeNotify": "需批准",
+    "modeNotifyDesc": "扫描并通知，由你在应用内批准",
+    "modeAuto": "自动",
+    "modeAutoDesc": "只清理安全项目（废纸篓）",
+    "agentInstalled": "已在 macOS 上安装代理（LaunchAgent）。应用关闭后也会运行。",
+    "agentInstalling": "正在安装…",
+    "categoriesTitle": "扫描类别",
+    "categoriesDesc": "每次扫描要查找的内容。较慢的类别默认关闭。",
+    "slowBadge": "（慢）",
+    "categoryAria": "类别 {{title}}",
+    "largeFiles": "大文件",
+    "minSize": "最小体积",
+    "largeAria": "大文件阈值（MB）",
+    "oldFiles": "旧文件",
+    "daysNoAccess": "未访问天数",
+    "daysValue_one": "{{count}} 天",
+    "daysValue_other": "{{count}} 天",
+    "oldAria": "旧文件的最短未访问天数",
+    "ignoredTitle": "已忽略",
+    "ignoredDesc": "在每次扫描中排除的 glob 模式（如 <c1>**/.venv</c1>、<c2>~/project/**</c2>）。也可以在结果页直接忽略某个发现项。",
+    "newPatternAria": "新的忽略模式",
+    "add": "添加",
+    "noPatterns": "没有任何模式 — 所有内容都会被扫描。",
+    "removePatternAria": "删除模式 {{pattern}}",
+    "footer": "未经你确认不会删除任何内容。",
+    "language": "语言",
+    "languageDesc": "界面语言",
+    "languageSystem": "自动（跟随系统）"
+  },
+  "treemap": {
+    "title": "磁盘地图",
+    "subtitle": "空间都去哪儿了。点击方块进入文件夹。",
+    "measuring": "正在计算 {{path}}…",
+    "emptyFolder": "空文件夹",
+    "folder": "文件夹",
+    "looseFiles": "零散文件"
+  },
+  "theme": {
+    "light": "浅色",
+    "dark": "深色",
+    "system": "系统",
+    "aria": "主题：{{theme}}。点击切换。",
+    "title": "主题：{{theme}}"
+  },
+  "weekdays": {
+    "0": "星期日",
+    "1": "星期一",
+    "2": "星期二",
+    "3": "星期三",
+    "4": "星期四",
+    "5": "星期五",
+    "6": "星期六"
+  },
+  "categories": {
+    "dev-artifacts": {
+      "title": "开发产物",
+      "description": "node_modules、target、venv、dist 等可重新生成的项目目录。"
+    },
+    "package-caches": {
+      "title": "包管理器缓存",
+      "description": "npm、pnpm、yarn、pip、cargo、go、maven 等的本地缓存。"
+    },
+    "system-caches": {
+      "title": "系统缓存",
+      "description": "应用和操作系统的缓存。"
+    },
+    "trash": {
+      "title": "废纸篓",
+      "description": "系统废纸篓中的项目。"
+    },
+    "large-files": {
+      "title": "大文件",
+      "description": "超过设定大小上限的文件。"
+    },
+    "old-files": {
+      "title": "旧文件",
+      "description": "超过设定时长未被访问的文件。"
+    },
+    "duplicates": {
+      "title": "重复文件",
+      "description": "内容完全相同的文件（blake3 哈希）。"
+    }
+  },
+  "reasons": {
+    "node-modules": "Node.js 依赖（可用 npm/pnpm/yarn install 重新安装）",
+    "rust-target": "Rust 构建产物（可用 cargo build 重新生成）",
+    "python-venv": "Python 虚拟环境（可重新创建）",
+    "python-bytecode": "缓存的 Python 字节码",
+    "frontend-build": "前端构建输出（可重新生成）",
+    "cocoapods": "CocoaPods 依赖（可用 pod install 重新安装）",
+    "xcode-derived-data": "Xcode 构建数据",
+    "gradle-project-cache": "项目的 Gradle 构建缓存",
+    "python-tool-cache": "Python 工具缓存",
+    "dart-tool": "项目的 Dart/Flutter 产物",
+    "php-vendor": "PHP 依赖（可用 composer install 重新安装）",
+    "zig-build": "Zig 构建产物",
+    "npm-cache": "npm 缓存",
+    "yarn-cache": "Yarn 缓存",
+    "pnpm-store": "pnpm 存储",
+    "pip-cache": "pip 缓存",
+    "uv-cache": "uv 缓存",
+    "poetry-cache": "Poetry 缓存",
+    "cargo-registry": "Cargo 注册表缓存",
+    "cargo-git-cache": "Cargo git 缓存",
+    "rustc-cache": "rustc 缓存",
+    "go-mod-cache": "Go 模块缓存",
+    "maven-repository": "Maven 本地仓库",
+    "gradle-cache": "Gradle 缓存",
+    "ivy-cache": "Ivy/sbt 缓存",
+    "nuget-cache": "NuGet 缓存",
+    "gem-cache": "Ruby gems 缓存",
+    "composer-cache": "Composer 缓存",
+    "homebrew-cache": "Homebrew 缓存",
+    "deno-cache": "Deno 缓存",
+    "bun-cache": "Bun 缓存",
+    "app-caches": "应用缓存",
+    "app-logs": "应用日志",
+    "temp-files": "临时文件",
+    "trash": "系统废纸篓",
+    "large-file": "{{size}} 的文件（上限：{{limit}}）",
+    "old-file": "超过 {{days}} 天未被访问",
+    "duplicate": "{{count}} 个相同文件的分组"
+  }
+}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Bell,
   BellRing,
   CalendarClock,
   FolderX,
+  Languages,
   ListChecks,
   Loader2,
   Sparkles,
@@ -15,26 +17,19 @@ import {
   getCategories,
   getScheduleStatus,
   installSchedule,
+  isMasBuild,
   removeIgnorePattern,
   saveConfig,
   uninstallSchedule,
 } from "@/lib/ipc";
 import type { AppConfig, CategoryInfo, CategoryKind, ScheduleStatus } from "@/lib/types";
+import { SUPPORTED_LANGUAGES, applyLocalePreference } from "@/lib/i18n";
+import { categoryDescription, categoryTitle } from "@/lib/categoryI18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ThemeToggle } from "@/components/ThemeToggle";
-
-const WEEKDAYS = [
-  "domingo",
-  "segunda-feira",
-  "terça-feira",
-  "quarta-feira",
-  "quinta-feira",
-  "sexta-feira",
-  "sábado",
-];
 
 export function SettingsScreen({
   config,
@@ -45,8 +40,10 @@ export function SettingsScreen({
   onConfigChange: (next: AppConfig) => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<ScheduleStatus | null>(null);
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
+  const [mas, setMas] = useState(false);
   const [busy, setBusy] = useState(false);
   const [newPattern, setNewPattern] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +51,7 @@ export function SettingsScreen({
   useEffect(() => {
     getScheduleStatus().then(setStatus).catch(() => setStatus(null));
     getCategories().then(setCategories).catch(() => setCategories([]));
+    isMasBuild().then(setMas).catch(() => {});
   }, []);
 
   const persist = async (next: AppConfig) => {
@@ -63,6 +61,16 @@ export function SettingsScreen({
     } catch (e) {
       setError(String(e));
     }
+  };
+
+  const changeLocale = async (value: string) => {
+    const locale = value === "system" ? null : value;
+    try {
+      await applyLocalePreference(locale);
+    } catch {
+      // mantém o idioma atual se a detecção falhar
+    }
+    await persist({ ...config, locale });
   };
 
   const toggleSchedule = async (enabled: boolean) => {
@@ -139,12 +147,12 @@ export function SettingsScreen({
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-2.5 px-6 py-4">
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} aria-label="Voltar">
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label={t("common.back")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-bold tracking-tight">Configurações</h1>
-          <p className="text-xs text-muted-foreground">Aplicadas aos próximos escaneamentos.</p>
+          <h1 className="text-lg font-bold tracking-tight">{t("settings.title")}</h1>
+          <p className="text-xs text-muted-foreground">{t("settings.subtitle")}</p>
         </div>
         <ThemeToggle />
       </div>
@@ -155,39 +163,63 @@ export function SettingsScreen({
         </div>
       )}
 
-      {/* Agendamento semanal */}
+      {/* Idioma */}
+      <div className="glass shrink-0 rounded-2xl border p-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Languages className="h-4 w-4 text-muted-foreground" />
+            {t("settings.language")}
+          </div>
+          <select
+            value={config.locale ?? "system"}
+            onChange={(e) => changeLocale(e.target.value)}
+            className="rounded-md border border-input bg-transparent px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t("settings.languageDesc")}
+          >
+            <option value="system">{t("settings.languageSystem")}</option>
+            {SUPPORTED_LANGUAGES.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Agendamento semanal (indisponível na versão da Mac App Store) */}
+      {!mas && (
       <div className="glass shrink-0 rounded-2xl border p-3.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
-            Limpeza agendada
+            {t("settings.schedule")}
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
           </div>
           <Switch
             checked={config.schedule.enabled}
             onCheckedChange={toggleSchedule}
             disabled={busy}
-            aria-label="Ativar limpeza agendada"
+            aria-label={t("settings.scheduleToggleAria")}
           />
         </div>
 
         {config.schedule.enabled && (
           <div className="mt-3 space-y-2.5 border-t border-border/60 pt-3">
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Toda</span>
+              <span className="text-muted-foreground">{t("settings.every")}</span>
               <select
                 value={config.schedule.weekday}
                 onChange={(e) => setScheduleField("weekday", Number(e.target.value))}
                 className="rounded-md border border-input bg-transparent px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Dia da semana"
+                aria-label={t("settings.weekdayAria")}
               >
-                {WEEKDAYS.map((d, i) => (
-                  <option key={d} value={i}>
-                    {d}
+                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <option key={i} value={i}>
+                    {t(`weekdays.${i}`)}
                   </option>
                 ))}
               </select>
-              <span className="text-muted-foreground">às</span>
+              <span className="text-muted-foreground">{t("settings.at")}</span>
               <input
                 type="number"
                 min={0}
@@ -197,9 +229,9 @@ export function SettingsScreen({
                   setScheduleField("hour", Math.max(0, Math.min(23, Number(e.target.value))))
                 }
                 className="w-14 rounded-md border border-input bg-transparent px-2 py-1 text-center text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Hora do dia"
+                aria-label={t("settings.hourAria")}
               />
-              <span className="text-muted-foreground">h</span>
+              <span className="text-muted-foreground">{t("settings.hourSuffix")}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -207,53 +239,58 @@ export function SettingsScreen({
                 active={config.schedule.mode === "notify"}
                 onClick={() => setScheduleField("mode", "notify")}
                 icon={<Bell className="h-3.5 w-3.5" />}
-                title="Com aprovação"
-                description="Escaneia e notifica; você aprova no app"
+                title={t("settings.modeNotify")}
+                description={t("settings.modeNotifyDesc")}
               />
               <ModeCard
                 active={config.schedule.mode === "auto-safe"}
                 onClick={() => setScheduleField("mode", "auto-safe")}
                 icon={<BellRing className="h-3.5 w-3.5" />}
-                title="Automática"
-                description="Limpa só itens seguros (lixeira)"
+                title={t("settings.modeAuto")}
+                description={t("settings.modeAutoDesc")}
               />
             </div>
 
             <p className="text-[11px] text-muted-foreground">
-              {status?.installed
-                ? "Agent instalado no macOS (LaunchAgent). Rodará mesmo com o app fechado."
-                : "Instalando…"}
+              {status?.installed ? t("settings.agentInstalled") : t("settings.agentInstalling")}
             </p>
           </div>
         )}
       </div>
+      )}
 
       {/* Categorias do scan */}
       <div className="glass shrink-0 rounded-2xl border p-3.5">
         <div className="flex items-center gap-2 text-sm font-medium">
           <ListChecks className="h-4 w-4 text-muted-foreground" />
-          Categorias do scan
+          {t("settings.categoriesTitle")}
         </div>
         <p className="mt-0.5 text-[11px] text-muted-foreground">
-          O que procurar a cada escaneamento. Categorias lentas ficam fora do padrão.
+          {t("settings.categoriesDesc")}
         </p>
         <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2">
           {categories.map((c) => {
             const enabled = config.categories.includes(c.id);
             const isLastEnabled = enabled && config.categories.length === 1;
+            const title = categoryTitle(c, t);
             return (
               <div key={c.id} className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-xs" title={c.description}>
-                  {c.title}
+                <span
+                  className="min-w-0 truncate text-xs"
+                  title={categoryDescription(c, t)}
+                >
+                  {title}
                   {c.optIn && (
-                    <span className="ml-1 text-[10px] text-muted-foreground">(lento)</span>
+                    <span className="ml-1 text-[10px] text-muted-foreground">
+                      {t("settings.slowBadge")}
+                    </span>
                   )}
                 </span>
                 <Switch
                   checked={enabled}
                   disabled={isLastEnabled}
                   onCheckedChange={(v) => toggleCategory(c.id, v)}
-                  aria-label={`Categoria ${c.title}`}
+                  aria-label={t("settings.categoryAria", { title })}
                   className="scale-90"
                 />
               </div>
@@ -267,8 +304,8 @@ export function SettingsScreen({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <SettingRow
-              label="Arquivos grandes"
-              description="Tamanho mínimo"
+              label={t("settings.largeFiles")}
+              description={t("settings.minSize")}
               value={`${config.largeFileMb} MB`}
             />
             <Slider
@@ -278,15 +315,15 @@ export function SettingsScreen({
               step={50}
               onValueChange={([v]) => onConfigChange({ ...config, largeFileMb: v })}
               onValueCommit={() => persist(config)}
-              aria-label="Limiar de arquivos grandes em MB"
+              aria-label={t("settings.largeAria")}
               className="mt-2"
             />
           </div>
           <div>
             <SettingRow
-              label="Arquivos antigos"
-              description="Dias sem acesso"
-              value={`${config.oldFileDays} dias`}
+              label={t("settings.oldFiles")}
+              description={t("settings.daysNoAccess")}
+              value={t("settings.daysValue", { count: config.oldFileDays })}
             />
             <Slider
               value={[config.oldFileDays]}
@@ -295,7 +332,7 @@ export function SettingsScreen({
               step={30}
               onValueChange={([v]) => onConfigChange({ ...config, oldFileDays: v })}
               onValueCommit={() => persist(config)}
-              aria-label="Idade mínima de arquivos antigos em dias"
+              aria-label={t("settings.oldAria")}
               className="mt-2"
             />
           </div>
@@ -306,12 +343,16 @@ export function SettingsScreen({
       <div className="glass flex min-h-[11rem] flex-1 flex-col rounded-2xl border p-3.5">
         <div className="flex items-center gap-2 text-sm font-medium">
           <FolderX className="h-4 w-4 text-muted-foreground" />
-          Ignorados
+          {t("settings.ignoredTitle")}
         </div>
         <p className="mt-0.5 text-[11px] text-muted-foreground">
-          Padrões glob excluídos de todo scan (ex.: <code>**/.venv</code>,{" "}
-          <code>~/projeto/**</code>). Também dá para ignorar um achado direto na tela de
-          resultados.
+          <Trans
+            i18nKey="settings.ignoredDesc"
+            components={{
+              c1: <code />,
+              c2: <code />,
+            }}
+          />
         </p>
         <div className="mt-2 flex shrink-0 gap-2">
           <input
@@ -320,16 +361,16 @@ export function SettingsScreen({
             onKeyDown={(e) => e.key === "Enter" && submitPattern()}
             placeholder="~/projetos-importantes/**"
             className="min-w-0 flex-1 rounded-md border border-input bg-transparent px-2.5 py-1.5 font-mono text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Novo padrão a ignorar"
+            aria-label={t("settings.newPatternAria")}
           />
           <Button size="sm" variant="secondary" onClick={submitPattern} disabled={!newPattern.trim()}>
-            Adicionar
+            {t("settings.add")}
           </Button>
         </div>
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
           {config.ignorePatterns.length === 0 ? (
             <p className="py-3 text-center text-xs text-muted-foreground">
-              Nenhum padrão — tudo é varrido.
+              {t("settings.noPatterns")}
             </p>
           ) : (
             <ul className="space-y-1">
@@ -342,7 +383,7 @@ export function SettingsScreen({
                   <button
                     onClick={() => removePattern(p)}
                     className="shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
-                    aria-label={`Remover padrão ${p}`}
+                    aria-label={t("settings.removePatternAria", { pattern: p })}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -355,7 +396,7 @@ export function SettingsScreen({
 
       <p className="flex shrink-0 items-center justify-center gap-1.5 pb-1 text-center text-[11px] text-muted-foreground">
         <Sparkles className="h-3 w-3" />
-        Fucking Honest Disk Cleaner — nada é removido sem a sua confirmação.
+        {mas ? "Honest Disk Cleaner" : "Fucking Honest Disk Cleaner"} — {t("settings.footer")}
       </p>
       </div>
     </div>

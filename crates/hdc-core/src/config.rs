@@ -60,6 +60,9 @@ pub struct AppConfig {
     /// Categorias usadas pelo agendador (e padrão de novos scans).
     #[serde(default = "default_categories")]
     pub categories: Vec<CategoryKind>,
+    /// Idioma da interface (ex.: "en", "zh-CN"); None = seguir o sistema.
+    #[serde(default)]
+    pub locale: Option<String>,
 }
 
 fn default_large_file_mb() -> u64 {
@@ -84,6 +87,7 @@ impl Default for AppConfig {
             old_file_days: default_old_file_days(),
             stale_project_days: default_stale_days(),
             categories: default_categories(),
+            locale: None,
         }
     }
 }

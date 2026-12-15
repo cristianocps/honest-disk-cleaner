@@ -1,5 +1,8 @@
 //! Backend Tauri: expõe hdc-core ao frontend via comandos e eventos.
 
+#[cfg(target_os = "macos")]
+mod bookmarks;
+
 use std::sync::{Arc, Mutex};
 
 use hdc_core::{
@@ -170,6 +173,10 @@ fn save_config(config: AppConfig) -> Result<(), String> {
 
 #[tauri::command]
 fn install_schedule(config: AppConfig) -> Result<schedule::ScheduleStatus, String> {
+    // App Sandbox (Mac App Store) não permite escrever LaunchAgents.
+    if cfg!(feature = "mas") {
+        return Err("agendamento indisponível na versão da Mac App Store".into());
+    }
     config.save().map_err(|e| e.to_string())?;
     schedule::install(&config).map_err(|e| e.to_string())
 }
@@ -240,6 +247,45 @@ async fn get_disk_map(dir: String, top: Option<usize>) -> Result<Vec<DiskMapNode
     .map_err(|e| e.to_string())
 }
 
+/// `true` quando compilado com `--features mas` (build da Mac App Store).
+/// A GUI usa isso para esconder o agendamento e exigir concessão de pastas.
+#[tauri::command]
+fn is_mas_build() -> bool {
+    cfg!(feature = "mas")
+}
+
+/// Persiste um security-scoped bookmark para uma pasta concedida via
+/// NSOpenPanel. Chamar imediatamente após a escolha (acesso da sessão ativo).
+#[tauri::command]
+fn grant_scan_root(path: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        bookmarks::grant_root(std::path::Path::new(&path))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = path;
+        Ok(())
+    }
+}
+
+/// Restaura o acesso às pastas concedidas em sessões anteriores e retorna
+/// os caminhos válidos.
+#[tauri::command]
+fn restore_scan_roots() -> Vec<String> {
+    #[cfg(target_os = "macos")]
+    {
+        bookmarks::restore_roots()
+            .into_iter()
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Vec::new()
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -262,6 +308,9 @@ pub fn run() {
             get_pending_report,
             clear_pending_report,
             get_disk_map,
+            is_mas_build,
+            grant_scan_root,
+            restore_scan_roots,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao executar o Honest Disk Cleaner");

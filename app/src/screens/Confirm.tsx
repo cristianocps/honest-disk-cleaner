@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, Eraser, Eye, Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { cleanSelected } from "@/lib/ipc";
 import { formatBytes, shortenPath, cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ export function ConfirmScreen({
   onBack: () => void;
   onCleaned: (outcomes: CleanOutcome[]) => void;
 }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<CleanMode>("trash");
   const [running, setRunning] = useState<false | CleanMode>(false);
   const [preview, setPreview] = useState<CleanOutcome[] | null>(null);
@@ -45,20 +47,20 @@ export function ConfirmScreen({
     <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-3 px-6 py-5">
       {/* Topo */}
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} aria-label="Voltar">
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label={t("common.back")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold tracking-tight">Confirmar limpeza</h1>
+          <h1 className="text-lg font-bold tracking-tight">{t("confirm.title")}</h1>
           <p className="text-xs text-muted-foreground">
-            {findings.length} {findings.length === 1 ? "item selecionado" : "itens selecionados"} ·{" "}
+            {t("confirm.itemsSelected", { count: findings.length })} ·{" "}
             <span className="tabular font-medium text-foreground">{formatBytes(totalBytes)}</span>
           </p>
         </div>
         {caution > 0 && (
           <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs text-warning">
             <TriangleAlert className="h-3.5 w-3.5" />
-            {caution} {caution === 1 ? "requer" : "requerem"} cautela
+            {t("confirm.caution", { count: caution })}
           </span>
         )}
       </div>
@@ -68,23 +70,23 @@ export function ConfirmScreen({
         <ModeCard
           active={mode === "trash"}
           icon={<Trash2 className="h-4 w-4" />}
-          title="Lixeira"
-          description="Dá para recuperar depois"
+          title={t("confirm.modeTrash")}
+          description={t("confirm.modeTrashDesc")}
           onClick={() => setMode("trash")}
         />
         <ModeCard
           active={mode === "permanent"}
           icon={<Eraser className="h-4 w-4" />}
-          title="Permanente"
-          description="Sem volta, sem lixeira"
+          title={t("confirm.modePermanent")}
+          description={t("confirm.modePermanentDesc")}
           onClick={() => setMode("permanent")}
           danger
         />
         <ModeCard
           active={false}
           icon={<Eye className="h-4 w-4" />}
-          title="Dry-run"
-          description="Só simula o resultado"
+          title={t("confirm.modeDryRun")}
+          description={t("confirm.modeDryRunDesc")}
           onClick={() => run("dry-run")}
         />
       </div>
@@ -92,10 +94,13 @@ export function ConfirmScreen({
       {/* Lista — ocupa o resto do frame */}
       <div className="glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border">
         <div className="flex shrink-0 items-center justify-between border-b px-4 py-2.5">
-          <span className="text-sm font-medium">Itens a remover</span>
+          <span className="text-sm font-medium">{t("confirm.itemsToRemove")}</span>
           {preview && (
             <span className="tabular text-xs text-muted-foreground">
-              simulação: {preview.filter((o) => o.ok).length}/{preview.length} ok
+              {t("confirm.simulation", {
+                ok: preview.filter((o) => o.ok).length,
+                total: preview.length,
+              })}
             </span>
           )}
         </div>
@@ -110,7 +115,7 @@ export function ConfirmScreen({
                   </span>
                   {preview && outcome && (
                     <Badge variant={outcome.ok ? "success" : "destructive"}>
-                      {outcome.ok ? "removeria" : "falharia"}
+                      {outcome.ok ? t("confirm.wouldRemove") : t("confirm.wouldFail")}
                     </Badge>
                   )}
                   <span className="tabular shrink-0 text-muted-foreground">
@@ -128,9 +133,7 @@ export function ConfirmScreen({
       {/* Ações */}
       <div className="flex shrink-0 items-center justify-between pb-1">
         <p className="text-xs text-muted-foreground">
-          {preview
-            ? "Simulação concluída — pode executar de verdade."
-            : "Em dúvida? Rode um dry-run antes."}
+          {preview ? t("confirm.simulationDone") : t("confirm.dryRunHint")}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" className="rounded-xl" disabled={running !== false} onClick={() => run("dry-run")}>
@@ -155,7 +158,7 @@ export function ConfirmScreen({
             ) : (
               <Trash2 className="h-4 w-4" />
             )}
-            {mode === "permanent" ? "Apagar permanentemente" : "Mover para a lixeira"}
+            {mode === "permanent" ? t("confirm.deletePermanently") : t("confirm.moveToTrash")}
           </Button>
         </div>
       </div>

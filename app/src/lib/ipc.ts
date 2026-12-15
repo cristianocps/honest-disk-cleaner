@@ -197,6 +197,35 @@ export async function clearPendingReport(): Promise<void> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Mac App Store (build --features mas): sandbox + security-scoped bookmarks
+// ---------------------------------------------------------------------------
+
+export async function isMasBuild(): Promise<boolean> {
+  if (isTauri) {
+    const { invoke } = await tauriApi();
+    return invoke<boolean>("is_mas_build");
+  }
+  return false;
+}
+
+/** Persiste o bookmark de uma pasta concedida via NSOpenPanel. */
+export async function grantScanRoot(path: string): Promise<void> {
+  if (isTauri) {
+    const { invoke } = await tauriApi();
+    return invoke("grant_scan_root", { path });
+  }
+}
+
+/** Restaura o acesso às pastas concedidas em sessões anteriores. */
+export async function restoreScanRoots(): Promise<string[]> {
+  if (isTauri) {
+    const { invoke } = await tauriApi();
+    return invoke<string[]>("restore_scan_roots");
+  }
+  return [];
+}
+
 export async function getDiskMap(dir: string, top = 18): Promise<DiskMapNode[]> {
   if (isTauri) {
     const { invoke } = await tauriApi();

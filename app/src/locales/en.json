@@ -1,0 +1,221 @@
+{
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "brand": {
+    "sloganMas": "Honest disk cleaning, with no ads and no tricks.",
+    "cleanAllMas": "Clean everything now"
+  },
+  "welcome": {
+    "treemapAria": "Disk map",
+    "treemapTitle": "Disk map — where the space is",
+    "settingsAria": "Settings",
+    "settingsTitle": "Schedule, ignores and limits",
+    "pendingFound": "Scheduled scan found <b>{{bytes}}</b> reclaimable — tap to review and approve.",
+    "lastFreed": "Last cleanup freed <b>{{bytes}}</b>. Nice work.",
+    "historyLine_one": "{{count}} cleanup · <b>{{bytes}}</b> freed in total",
+    "historyLine_other": "{{count}} cleanups · <b>{{bytes}}</b> freed in total",
+    "scheduleActive": "schedule active",
+    "whatToLookFor": "What to look for",
+    "nothingRemoved": "nothing is removed without your confirmation",
+    "optInBadge": "slower",
+    "cleanAllTitle": "Scans and moves EVERYTHING to the trash, no review. Recoverable from the trash.",
+    "startScan": "Start scan"
+  },
+  "scanning": {
+    "foundSoFar": "findings so far",
+    "phase": {
+      "preparing": "Preparing",
+      "walking": "Walking directories",
+      "sizing": "Measuring sizes",
+      "hashing": "Comparing hashes",
+      "done": "Done"
+    },
+    "scanningNow": "Scanning now",
+    "waiting": "waiting for scan…",
+    "dirs": "directories",
+    "files": "files",
+    "error": "Scan error: {{message}}",
+    "cancel": "Cancel scan"
+  },
+  "results": {
+    "recoverable": "reclaimable",
+    "allCategories": "All categories",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "requireCaution_one": "{{count}} requires caution",
+    "requireCaution_other": "{{count}} require caution",
+    "selected": "selected: <b>{{bytes}}</b>",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "duplicateGroup": "group #{{id}}",
+    "stale_one": "project idle for {{count}} day",
+    "stale_other": "project idle for {{count}} days",
+    "ignoreTitle": "Ignore this path in future scans",
+    "emptyCategory": "Nothing in this category. Your disk says thanks.",
+    "reviewNote": "“review” items come unchecked by default",
+    "reviewCleanup": "Review cleanup of {{bytes}}",
+    "toggle": "toggle",
+    "risk": {
+      "safe": "Safe",
+      "review": "Review",
+      "caution": "Caution"
+    }
+  },
+  "confirm": {
+    "title": "Confirm cleanup",
+    "itemsSelected_one": "{{count}} item selected",
+    "itemsSelected_other": "{{count}} items selected",
+    "caution_one": "{{count}} requires caution",
+    "caution_other": "{{count}} require caution",
+    "modeTrash": "Trash",
+    "modeTrashDesc": "Recoverable later",
+    "modePermanent": "Permanent",
+    "modePermanentDesc": "No undo, no trash",
+    "modeDryRun": "Dry-run",
+    "modeDryRunDesc": "Only simulates the result",
+    "itemsToRemove": "Items to remove",
+    "simulation": "simulation: {{ok}}/{{total}} ok",
+    "wouldRemove": "would remove",
+    "wouldFail": "would fail",
+    "simulationDone": "Simulation complete — you can run it for real.",
+    "dryRunHint": "Not sure? Run a dry-run first.",
+    "deletePermanently": "Delete permanently",
+    "moveToTrash": "Move to trash"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Applied to the next scans.",
+    "schedule": "Scheduled cleanup",
+    "scheduleToggleAria": "Enable scheduled cleanup",
+    "every": "Every",
+    "at": "at",
+    "hourSuffix": "h",
+    "weekdayAria": "Day of the week",
+    "hourAria": "Hour of the day",
+    "modeNotify": "With approval",
+    "modeNotifyDesc": "Scans and notifies; you approve in the app",
+    "modeAuto": "Automatic",
+    "modeAutoDesc": "Cleans only safe items (trash)",
+    "agentInstalled": "Agent installed on macOS (LaunchAgent). It will run even with the app closed.",
+    "agentInstalling": "Installing…",
+    "categoriesTitle": "Scan categories",
+    "categoriesDesc": "What to look for on each scan. Slow categories are off by default.",
+    "slowBadge": "(slow)",
+    "categoryAria": "Category {{title}}",
+    "largeFiles": "Large files",
+    "minSize": "Minimum size",
+    "largeAria": "Large files threshold in MB",
+    "oldFiles": "Old files",
+    "daysNoAccess": "Days without access",
+    "daysValue_one": "{{count}} day",
+    "daysValue_other": "{{count}} days",
+    "oldAria": "Minimum age of old files in days",
+    "ignoredTitle": "Ignored",
+    "ignoredDesc": "Glob patterns excluded from every scan (e.g. <c1>**/.venv</c1>, <c2>~/project/**</c2>). You can also ignore a finding right on the results screen.",
+    "newPatternAria": "New pattern to ignore",
+    "add": "Add",
+    "noPatterns": "No patterns — everything is scanned.",
+    "removePatternAria": "Remove pattern {{pattern}}",
+    "footer": "nothing is removed without your confirmation.",
+    "language": "Language",
+    "languageDesc": "Interface language",
+    "languageSystem": "Automatic (system)"
+  },
+  "treemap": {
+    "title": "Disk map",
+    "subtitle": "Where the space is. Click a block to enter the folder.",
+    "measuring": "measuring {{path}}…",
+    "emptyFolder": "empty folder",
+    "folder": "folder",
+    "looseFiles": "loose files"
+  },
+  "theme": {
+    "light": "light",
+    "dark": "dark",
+    "system": "system",
+    "aria": "Theme: {{theme}}. Click to change.",
+    "title": "Theme: {{theme}}"
+  },
+  "weekdays": {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday"
+  },
+  "categories": {
+    "dev-artifacts": {
+      "title": "Development artifacts",
+      "description": "node_modules, target, venv, dist and other regenerable project directories."
+    },
+    "package-caches": {
+      "title": "Package manager caches",
+      "description": "Local caches of npm, pnpm, yarn, pip, cargo, go, maven and the like."
+    },
+    "system-caches": {
+      "title": "System caches",
+      "description": "Application and operating system caches."
+    },
+    "trash": {
+      "title": "Trash",
+      "description": "Items in the system trash."
+    },
+    "large-files": {
+      "title": "Large files",
+      "description": "Files above the configured size threshold."
+    },
+    "old-files": {
+      "title": "Old files",
+      "description": "Files not accessed for longer than the configured threshold."
+    },
+    "duplicates": {
+      "title": "Duplicates",
+      "description": "Files with identical content (blake3 hash)."
+    }
+  },
+  "reasons": {
+    "node-modules": "Node.js dependencies (reinstallable with npm/pnpm/yarn install)",
+    "rust-target": "Rust build artifacts (regenerated with cargo build)",
+    "python-venv": "Python virtual environment (recreatable)",
+    "python-bytecode": "cached Python bytecode",
+    "frontend-build": "frontend build output (regenerable)",
+    "cocoapods": "CocoaPods dependencies (reinstallable with pod install)",
+    "xcode-derived-data": "Xcode build data",
+    "gradle-project-cache": "project Gradle build cache",
+    "python-tool-cache": "Python tooling cache",
+    "dart-tool": "project Dart/Flutter artifacts",
+    "php-vendor": "PHP dependencies (reinstallable with composer install)",
+    "zig-build": "Zig build artifacts",
+    "npm-cache": "npm cache",
+    "yarn-cache": "Yarn cache",
+    "pnpm-store": "pnpm store",
+    "pip-cache": "pip cache",
+    "uv-cache": "uv cache",
+    "poetry-cache": "Poetry cache",
+    "cargo-registry": "Cargo registry cache",
+    "cargo-git-cache": "Cargo git cache",
+    "rustc-cache": "rustc cache",
+    "go-mod-cache": "Go module cache",
+    "maven-repository": "local Maven repository",
+    "gradle-cache": "Gradle cache",
+    "ivy-cache": "Ivy/sbt cache",
+    "nuget-cache": "NuGet cache",
+    "gem-cache": "Ruby gems cache",
+    "composer-cache": "Composer cache",
+    "homebrew-cache": "Homebrew cache",
+    "deno-cache": "Deno cache",
+    "bun-cache": "Bun cache",
+    "app-caches": "application caches",
+    "app-logs": "application logs",
+    "temp-files": "temporary files",
+    "trash": "system trash",
+    "large-file": "file with {{size}} (limit: {{limit}})",
+    "old-file": "not accessed for over {{days}} days",
+    "duplicate": "group of {{count}} identical files"
+  }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Obrigatório para a Mac App Store. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <!-- Pastas escolhidas pelo usuário via NSOpenPanel (leitura e escrita:
+         precisamos mover achados para a Lixeira). -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    <!-- Persiste o acesso às pastas concedidas entre sessões
+         (security-scoped bookmarks). -->
+    <key>com.apple.security.files.bookmarks.app-scope</key>
+    <true/>
+</dict>
+</plist>

@@ -94,6 +94,8 @@ export interface AppConfig {
   oldFileDays: number;
   staleProjectDays: number;
   categories: CategoryKind[];
+  /** Idioma da interface; null/ausente = seguir o sistema. */
+  locale?: string | null;
 }
 
 export interface ScheduleStatus {

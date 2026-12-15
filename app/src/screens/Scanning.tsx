@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Radar, X } from "lucide-react";
 import { cancelScan, onScanProgress, startScan } from "@/lib/ipc";
 import { shortenPath } from "@/lib/utils";
@@ -6,14 +7,6 @@ import type { ProgressEvent, Report, ScanPhase } from "@/lib/types";
 import type { ScanConfig } from "@/App";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const PHASE_LABELS: Record<ScanPhase, string> = {
-  preparing: "Preparando",
-  walking: "Varrendo diretórios",
-  sizing: "Medindo tamanhos",
-  hashing: "Comparando hashes",
-  done: "Concluído",
-};
 
 const PHASE_ORDER: ScanPhase[] = ["preparing", "walking", "sizing", "hashing", "done"];
 
@@ -32,6 +25,7 @@ export function ScanningScreen({
   onDone: (report: Report) => void;
   onCancel: () => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [progress, setProgress] = useState<ProgressEvent>({
     phase: "preparing",
     current_path: null,
@@ -79,7 +73,7 @@ export function ScanningScreen({
         <div className="flex flex-col items-center">
           <Radar className="h-5 w-5 text-primary" />
           <span className="tabular mt-1.5 text-3xl font-bold">{progress.findings}</span>
-          <span className="text-[11px] text-muted-foreground">achados até agora</span>
+          <span className="text-[11px] text-muted-foreground">{t("scanning.foundSoFar")}</span>
         </div>
       </div>
 
@@ -102,7 +96,7 @@ export function ScanningScreen({
                   current ? "bg-primary animate-pulse-soft scale-125" : active ? "bg-primary/50" : "bg-secondary",
                 )}
               />
-              <span className="text-xs">{PHASE_LABELS[phase]}</span>
+              <span className="text-xs">{t(`scanning.phase.${phase}`)}</span>
             </div>
           );
         })}
@@ -114,7 +108,7 @@ export function ScanningScreen({
         style={{ animationDelay: "100ms" }}
       >
         <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          Escaneando agora
+          {t("scanning.scanningNow")}
         </div>
         <div className="flex h-6 items-center overflow-hidden font-mono text-sm">
           {tail.length > 0 ? (
@@ -133,23 +127,25 @@ export function ScanningScreen({
               </span>
             ))
           ) : (
-            <span className="text-muted-foreground/60">aguardando varredura…</span>
+            <span className="text-muted-foreground/60">{t("scanning.waiting")}</span>
           )}
         </div>
         <div className="tabular mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
           <span>
-            <strong className="text-foreground">{progress.dirs_visited.toLocaleString("pt-BR")}</strong>{" "}
-            diretórios
+            <strong className="text-foreground">{progress.dirs_visited.toLocaleString(i18n.language)}</strong>{" "}
+            {t("scanning.dirs")}
           </span>
           <span>
-            <strong className="text-foreground">{progress.files_visited.toLocaleString("pt-BR")}</strong>{" "}
-            arquivos
+            <strong className="text-foreground">{progress.files_visited.toLocaleString(i18n.language)}</strong>{" "}
+            {t("scanning.files")}
           </span>
         </div>
       </div>
 
       {error && (
-        <p className="animate-fade-up text-center text-sm text-destructive">Erro no scan: {error}</p>
+        <p className="animate-fade-up text-center text-sm text-destructive">
+          {t("scanning.error", { message: error })}
+        </p>
       )}
 
       <Button
@@ -162,7 +158,7 @@ export function ScanningScreen({
         }}
       >
         <X className="h-4 w-4" />
-        Cancelar scan
+        {t("scanning.cancel")}
       </Button>
     </div>
   );

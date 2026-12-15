@@ -1,0 +1,56 @@
+NOME (30 caracteres máx.)
+Honest Disk Cleaner
+
+SUBTÍTULO (30 caracteres máx.)
+Limpeza de disco honesta
+
+TEXTO PROMOCIONAL (170 caracteres máx.)
+Sem anúncios, sem assinatura, sem sustos: varredura honesta do seu disco, tudo
+vai para a Lixeira e nada é apagado sem você confirmar. Pague uma vez.
+
+PALAVRAS-CHAVE (100 caracteres máx.)
+disco,limpeza,cache,espaço,armazenamento,node_modules,xcode,duplicatas,lixeira,desenvolvedor
+
+DESCRIÇÃO (4000 caracteres máx.)
+O Honest Disk Cleaner faz exatamente o que o nome diz — e nada mais. Sem
+anúncios, sem assinaturas, sem "otimizações" misteriosas, sem telas de susto.
+Você paga uma vez e o app é seu.
+
+O QUE ELE FAZ
+• Varre o seu Mac em segundos e mostra, com números reais, o que está ocupando
+  espaço
+• Encontra artefatos de desenvolvimento: node_modules, target (Rust), .venv,
+  builds de frontend, DerivedData do Xcode, caches do Gradle, vendor do PHP,
+  artefatos do Zig e mais
+• Localiza caches de gerenciadores de pacotes: npm, pnpm, yarn, pip, uv,
+  Poetry, Cargo e Homebrew
+• Mostra o espaço da Lixeira antes de você decidir esvaziá-la
+• Opcionalmente — você liga nas configurações, categoria por categoria:
+  arquivos grandes, arquivos antigos e arquivos duplicados
+• Mapa de disco visual (treemap) para entender para onde foi o seu espaço
+• Relatório detalhado de cada achado, com tamanho, quantidade de arquivos e
+  motivo
+
+HONESTIDADE COMO RECURSO
+• Nada é apagado sem a sua confirmação. Nada.
+• Tudo vai para a Lixeira por padrão — dá para desfazer
+• Você escolhe exatamente quais pastas o app pode analisar, e o macOS garante
+  que ele não acessa mais nada (App Sandbox)
+• Proteções de segurança: nunca remove aplicativos instalados nem toolchains
+  gerenciados (nvm, pyenv, rustup e afins) e nunca segue links simbólicos
+• Código-fonte aberto: audite no GitHub o que o app faz com os seus arquivos
+
+SEM PEGADINHAS
+• Pague uma vez. Sem assinatura, sem compras internas, sem anúncios, sem
+  telemetria, sem rastreamento
+• Não inventa problemas para assustar você
+• Não promete "acelerar" o seu Mac — ele libera espaço, e só
+
+Feito para quem desenvolve e para quem está cansado de limpadores de disco
+cheios de truques.
+
+CATEGORIA
+Utilitários
+
+PREÇO
+Nível 5 (US$ 4,99)

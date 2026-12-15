@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, ChevronRight, HardDrive, Loader2 } from "lucide-react";
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
 import { getDefaultRoots, getDiskMap } from "@/lib/ipc";
@@ -83,6 +84,7 @@ function TreemapCell(props: CellProps) {
 }
 
 export function TreemapScreen({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation();
   const [crumb, setCrumb] = useState<string[]>([]);
   const [nodes, setNodes] = useState<DiskMapNode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,16 +131,16 @@ export function TreemapScreen({ onBack }: { onBack: () => void }) {
     <div className="flex h-full flex-col gap-3 px-6 py-4">
       {/* Topo */}
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} aria-label="Voltar">
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label={t("common.back")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <HardDrive className="h-4 w-4 text-muted-foreground" />
-            Mapa do disco
+            {t("treemap.title")}
           </h1>
           <p className="text-xs text-muted-foreground">
-            Onde o espaço está. Clique num bloco para entrar na pasta.
+            {t("treemap.subtitle")}
           </p>
         </div>
         {total > 0 && (
@@ -171,7 +173,7 @@ export function TreemapScreen({ onBack }: { onBack: () => void }) {
         {loading ? (
           <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            medindo {shortenPath(current ?? "", 50)}…
+            {t("treemap.measuring", { path: shortenPath(current ?? "", 50) })}
           </div>
         ) : error ? (
           <div className="flex h-full items-center justify-center text-sm text-destructive">
@@ -179,7 +181,7 @@ export function TreemapScreen({ onBack }: { onBack: () => void }) {
           </div>
         ) : data.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            pasta vazia
+            {t("treemap.emptyFolder")}
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -200,7 +202,7 @@ export function TreemapScreen({ onBack }: { onBack: () => void }) {
                       <div className="max-w-64 truncate font-mono font-medium">{p.name}</div>
                       <div className="tabular text-muted-foreground">
                         {formatBytes(p.size)}
-                        {p.isDir ? " · pasta" : " · arquivos soltos"}
+                        {p.isDir ? ` · ${t("treemap.folder")}` : ` · ${t("treemap.looseFiles")}`}
                       </div>
                     </div>
                   );

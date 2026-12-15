@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowRight,
   BellRing,
@@ -16,8 +17,9 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { getCategories, getDefaultRoots, getHistory, getPendingReport } from "@/lib/ipc";
+import { getCategories, getDefaultRoots, getHistory, getPendingReport, isMasBuild } from "@/lib/ipc";
 import { formatBytes, shortenPath, cn } from "@/lib/utils";
+import { categoryDescription, categoryTitle } from "@/lib/categoryI18n";
 import type { AppConfig, CategoryInfo, CategoryKind, CleanupRecord, Report } from "@/lib/types";
 import type { ScanConfig } from "@/App";
 import { Button } from "@/components/ui/button";
@@ -50,11 +52,13 @@ export function WelcomeScreen({
   onReviewPending: (report: Report) => void;
   onCleanAll: (config: ScanConfig) => void;
 }) {
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
   const [roots, setRoots] = useState<string[]>([]);
   const [enabled, setEnabled] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<CleanupRecord[]>([]);
   const [pending, setPending] = useState<Report | null>(null);
+  const [mas, setMas] = useState(false);
 
   useEffect(() => {
     getCategories().then((cats) => {
@@ -64,6 +68,7 @@ export function WelcomeScreen({
     getDefaultRoots().then(setRoots);
     getHistory().then(setHistory).catch(() => {});
     getPendingReport().then((r) => r && setPending(r)).catch(() => {});
+    isMasBuild().then(setMas).catch(() => {});
   }, []);
 
   const totalFreed = history.reduce((a, r) => a + r.bytesFreed, 0);
@@ -86,12 +91,18 @@ export function WelcomeScreen({
           variant="ghost"
           size="icon"
           onClick={onOpenTreemap}
-          aria-label="Mapa do disco"
-          title="Mapa do disco — onde o espaço está"
+          aria-label={t("welcome.treemapAria")}
+          title={t("welcome.treemapTitle")}
         >
           <HardDrive className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={onOpenSettings} aria-label="Configurações" title="Agendamento, ignorados e limites">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onOpenSettings}
+          aria-label={t("welcome.settingsAria")}
+          title={t("welcome.settingsTitle")}
+        >
           <Settings2 className="h-4 w-4" />
         </Button>
       </div>
@@ -104,9 +115,13 @@ export function WelcomeScreen({
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">Fucking Honest Disk Cleaner</h1>
+              <h1 className="text-xl font-bold tracking-tight">
+                {mas ? "Honest Disk Cleaner" : "Fucking Honest Disk Cleaner"}
+              </h1>
               <p className="text-xs text-muted-foreground">
-                Because clean-up your disk should not be full of f*cking ads and bullsh*ts.
+                {mas
+                  ? t("brand.sloganMas")
+                  : "Because clean-up your disk should not be full of f*cking ads and bullsh*ts."}
               </p>
             </div>
           </div>
@@ -119,9 +134,11 @@ export function WelcomeScreen({
             >
               <BellRing className="h-4 w-4 shrink-0 text-primary" />
               <p className="min-w-0 flex-1 text-sm">
-                Scan agendado encontrou{" "}
-                <span className="font-semibold">{formatBytes(pending.total_bytes)}</span>{" "}
-                recuperáveis — toque para revisar e aprovar.
+                <Trans
+                  i18nKey="welcome.pendingFound"
+                  values={{ bytes: formatBytes(pending.total_bytes) }}
+                  components={{ b: <span className="font-semibold" /> }}
+                />
               </p>
               <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
             </button>
@@ -131,8 +148,11 @@ export function WelcomeScreen({
             <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-chart-6/40 bg-chart-6/10 px-3.5 py-2.5">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-chart-6" />
               <p className="text-sm">
-                Última limpeza liberou{" "}
-                <span className="font-semibold">{formatBytes(freedBytes)}</span>. Bom trabalho.
+                <Trans
+                  i18nKey="welcome.lastFreed"
+                  values={{ bytes: formatBytes(freedBytes) }}
+                  components={{ b: <span className="font-semibold" /> }}
+                />
               </p>
             </div>
           )}
@@ -143,13 +163,16 @@ export function WelcomeScreen({
           <div className="animate-fade-up flex items-center gap-2 text-xs text-muted-foreground" style={{ animationDelay: "40ms" }}>
             <History className="h-3.5 w-3.5" />
             <span>
-              {history.length} {history.length === 1 ? "limpeza" : "limpezas"} ·{" "}
-              <span className="tabular font-medium text-foreground">{formatBytes(totalFreed)}</span>{" "}
-              liberados no total
+              <Trans
+                i18nKey="welcome.historyLine"
+                count={history.length}
+                values={{ bytes: formatBytes(totalFreed) }}
+                components={{ b: <span className="tabular font-medium text-foreground" /> }}
+              />
             </span>
             {config.schedule.enabled && (
               <span className="ml-auto rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                agendamento ativo
+                {t("welcome.scheduleActive")}
               </span>
             )}
           </div>
@@ -158,9 +181,9 @@ export function WelcomeScreen({
         {/* Categorias */}
         <div className="animate-fade-up space-y-2.5" style={{ animationDelay: "60ms" }}>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-medium">O que procurar</h2>
+            <h2 className="text-sm font-medium">{t("welcome.whatToLookFor")}</h2>
             <p className="text-xs text-muted-foreground">
-              nada é removido sem sua confirmação
+              {t("welcome.nothingRemoved")}
             </p>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -191,15 +214,15 @@ export function WelcomeScreen({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium">{cat.title}</span>
+                      <span className="truncate text-sm font-medium">{categoryTitle(cat, t)}</span>
                       {cat.optIn && (
                         <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                          mais lento
+                          {t("welcome.optInBadge")}
                         </span>
                       )}
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                      {cat.description}
+                      {categoryDescription(cat, t)}
                     </span>
                   </span>
                   <span
@@ -243,11 +266,11 @@ export function WelcomeScreen({
               variant="outline"
               className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
               disabled={enabled.size === 0 || roots.length === 0}
-              title="Escaneia e move TUDO para a lixeira, sem revisão. Recuperável pela lixeira."
+              title={t("welcome.cleanAllTitle")}
               onClick={() => onCleanAll({ roots, categories: [...enabled] })}
             >
               <Flame className="h-4 w-4" />
-              Bro, clean this sh*t
+              {mas ? t("brand.cleanAllMas") : "Bro, clean this sh*t"}
             </Button>
             <Button
               size="lg"
@@ -255,7 +278,7 @@ export function WelcomeScreen({
               disabled={enabled.size === 0 || roots.length === 0}
               onClick={() => onBegin({ roots, categories: [...enabled] })}
             >
-              Iniciar scan
+              {t("welcome.startScan")}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

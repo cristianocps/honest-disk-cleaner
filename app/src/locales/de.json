@@ -1,0 +1,221 @@
+{
+  "common": {
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen"
+  },
+  "brand": {
+    "sloganMas": "Ehrliche Festplattenbereinigung, ohne Werbung und ohne Tricks.",
+    "cleanAllMas": "Jetzt alles bereinigen"
+  },
+  "welcome": {
+    "treemapAria": "Festplattenkarte",
+    "treemapTitle": "Festplattenkarte — wo der Speicherplatz ist",
+    "settingsAria": "Einstellungen",
+    "settingsTitle": "Zeitplan, Ignorierte und Limits",
+    "pendingFound": "Geplanter Scan hat <b>{{bytes}}</b> Freigebares gefunden — tippen zum Überprüfen und Genehmigen.",
+    "lastFreed": "Letzte Bereinigung hat <b>{{bytes}}</b> freigegeben. Gut gemacht.",
+    "historyLine_one": "{{count}} Bereinigung · <b>{{bytes}}</b> insgesamt freigegeben",
+    "historyLine_other": "{{count}} Bereinigungen · <b>{{bytes}}</b> insgesamt freigegeben",
+    "scheduleActive": "Zeitplan aktiv",
+    "whatToLookFor": "Wonach suchen",
+    "nothingRemoved": "nichts wird ohne deine Bestätigung entfernt",
+    "optInBadge": "langsamer",
+    "cleanAllTitle": "Scannt und verschiebt ALLES in den Papierkorb, ohne Überprüfung. Aus dem Papierkorb wiederherstellbar.",
+    "startScan": "Scan starten"
+  },
+  "scanning": {
+    "foundSoFar": "Funde bisher",
+    "phase": {
+      "preparing": "Vorbereiten",
+      "walking": "Verzeichnisse durchsuchen",
+      "sizing": "Größen messen",
+      "hashing": "Hashes vergleichen",
+      "done": "Fertig"
+    },
+    "scanningNow": "Wird gescannt",
+    "waiting": "warte auf Scan…",
+    "dirs": "Verzeichnisse",
+    "files": "Dateien",
+    "error": "Scan-Fehler: {{message}}",
+    "cancel": "Scan abbrechen"
+  },
+  "results": {
+    "recoverable": "freigebbar",
+    "allCategories": "Alle Kategorien",
+    "items_one": "{{count}} Element",
+    "items_other": "{{count}} Elemente",
+    "requireCaution_one": "{{count}} erfordert Vorsicht",
+    "requireCaution_other": "{{count}} erfordern Vorsicht",
+    "selected": "ausgewählt: <b>{{bytes}}</b>",
+    "files_one": "{{count}} Datei",
+    "files_other": "{{count}} Dateien",
+    "duplicateGroup": "Gruppe #{{id}}",
+    "stale_one": "Projekt seit {{count}} Tag unverändert",
+    "stale_other": "Projekt seit {{count}} Tagen unverändert",
+    "ignoreTitle": "Diesen Pfad bei zukünftigen Scans ignorieren",
+    "emptyCategory": "Nichts in dieser Kategorie. Deine Festplatte dankt.",
+    "reviewNote": "„Überprüfen“-Elemente sind standardmäßig abgewählt",
+    "reviewCleanup": "Bereinigung von {{bytes}} überprüfen",
+    "toggle": "umschalten",
+    "risk": {
+      "safe": "Sicher",
+      "review": "Überprüfen",
+      "caution": "Vorsicht"
+    }
+  },
+  "confirm": {
+    "title": "Bereinigung bestätigen",
+    "itemsSelected_one": "{{count}} Element ausgewählt",
+    "itemsSelected_other": "{{count}} Elemente ausgewählt",
+    "caution_one": "{{count}} erfordert Vorsicht",
+    "caution_other": "{{count}} erfordern Vorsicht",
+    "modeTrash": "Papierkorb",
+    "modeTrashDesc": "Später wiederherstellbar",
+    "modePermanent": "Endgültig",
+    "modePermanentDesc": "Kein Zurück, kein Papierkorb",
+    "modeDryRun": "Dry-run",
+    "modeDryRunDesc": "Simuliert nur das Ergebnis",
+    "itemsToRemove": "Zu entfernende Elemente",
+    "simulation": "Simulation: {{ok}}/{{total}} ok",
+    "wouldRemove": "würde entfernt",
+    "wouldFail": "würde fehlschlagen",
+    "simulationDone": "Simulation abgeschlossen — du kannst sie echt ausführen.",
+    "dryRunHint": "Unsicher? Führe zuerst einen Dry-run aus.",
+    "deletePermanently": "Endgültig löschen",
+    "moveToTrash": "In den Papierkorb legen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Werden auf die nächsten Scans angewendet.",
+    "schedule": "Geplante Bereinigung",
+    "scheduleToggleAria": "Geplante Bereinigung aktivieren",
+    "every": "Jeden",
+    "at": "um",
+    "hourSuffix": "Uhr",
+    "weekdayAria": "Wochentag",
+    "hourAria": "Stunde des Tages",
+    "modeNotify": "Mit Genehmigung",
+    "modeNotifyDesc": "Scannt und benachrichtigt; du genehmigst in der App",
+    "modeAuto": "Automatisch",
+    "modeAutoDesc": "Bereinigt nur sichere Elemente (Papierkorb)",
+    "agentInstalled": "Agent auf macOS installiert (LaunchAgent). Läuft auch bei geschlossener App.",
+    "agentInstalling": "Installiere…",
+    "categoriesTitle": "Scan-Kategorien",
+    "categoriesDesc": "Wonach bei jedem Scan gesucht wird. Langsame Kategorien sind standardmäßig aus.",
+    "slowBadge": "(langsam)",
+    "categoryAria": "Kategorie {{title}}",
+    "largeFiles": "Große Dateien",
+    "minSize": "Mindestgröße",
+    "largeAria": "Schwellenwert für große Dateien in MB",
+    "oldFiles": "Alte Dateien",
+    "daysNoAccess": "Tage ohne Zugriff",
+    "daysValue_one": "{{count}} Tag",
+    "daysValue_other": "{{count}} Tage",
+    "oldAria": "Mindestalter alter Dateien in Tagen",
+    "ignoredTitle": "Ignoriert",
+    "ignoredDesc": "Glob-Muster, die von jedem Scan ausgeschlossen werden (z. B. <c1>**/.venv</c1>, <c2>~/projekt/**</c2>). Ein Fund lässt sich auch direkt auf dem Ergebnisbildschirm ignorieren.",
+    "newPatternAria": "Neues zu ignorierendes Muster",
+    "add": "Hinzufügen",
+    "noPatterns": "Keine Muster — alles wird gescannt.",
+    "removePatternAria": "Muster {{pattern}} entfernen",
+    "footer": "nichts wird ohne deine Bestätigung entfernt.",
+    "language": "Sprache",
+    "languageDesc": "Sprache der Oberfläche",
+    "languageSystem": "Automatisch (System)"
+  },
+  "treemap": {
+    "title": "Festplattenkarte",
+    "subtitle": "Wo der Speicherplatz ist. Klicke auf einen Block, um den Ordner zu öffnen.",
+    "measuring": "messe {{path}}…",
+    "emptyFolder": "leerer Ordner",
+    "folder": "Ordner",
+    "looseFiles": "lose Dateien"
+  },
+  "theme": {
+    "light": "hell",
+    "dark": "dunkel",
+    "system": "System",
+    "aria": "Design: {{theme}}. Klicken zum Wechseln.",
+    "title": "Design: {{theme}}"
+  },
+  "weekdays": {
+    "0": "Sonntag",
+    "1": "Montag",
+    "2": "Dienstag",
+    "3": "Mittwoch",
+    "4": "Donnerstag",
+    "5": "Freitag",
+    "6": "Samstag"
+  },
+  "categories": {
+    "dev-artifacts": {
+      "title": "Entwicklungsartefakte",
+      "description": "node_modules, target, venv, dist und andere regenerierbare Projektverzeichnisse."
+    },
+    "package-caches": {
+      "title": "Paketmanager-Caches",
+      "description": "Lokale Caches von npm, pnpm, yarn, pip, cargo, go, maven und Ähnlichem."
+    },
+    "system-caches": {
+      "title": "System-Caches",
+      "description": "Caches von Anwendungen und des Betriebssystems."
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "description": "Elemente im Systempapierkorb."
+    },
+    "large-files": {
+      "title": "Große Dateien",
+      "description": "Dateien über dem konfigurierten Größenlimit."
+    },
+    "old-files": {
+      "title": "Alte Dateien",
+      "description": "Dateien länger ohne Zugriff als das konfigurierte Limit."
+    },
+    "duplicates": {
+      "title": "Duplikate",
+      "description": "Dateien mit identischem Inhalt (blake3-Hash)."
+    }
+  },
+  "reasons": {
+    "node-modules": "Node.js-Abhängigkeiten (mit npm/pnpm/yarn install neu installierbar)",
+    "rust-target": "Rust-Build-Artefakte (mit cargo build neu erzeugt)",
+    "python-venv": "Python-Virtualenv (neu erstellbar)",
+    "python-bytecode": "gecachter Python-Bytecode",
+    "frontend-build": "Frontend-Build-Ausgabe (regenerierbar)",
+    "cocoapods": "CocoaPods-Abhängigkeiten (mit pod install neu installierbar)",
+    "xcode-derived-data": "Xcode-Build-Daten",
+    "gradle-project-cache": "Gradle-Build-Cache des Projekts",
+    "python-tool-cache": "Python-Werkzeug-Cache",
+    "dart-tool": "Dart/Flutter-Artefakte des Projekts",
+    "php-vendor": "PHP-Abhängigkeiten (mit composer install neu installierbar)",
+    "zig-build": "Zig-Build-Artefakte",
+    "npm-cache": "npm-Cache",
+    "yarn-cache": "Yarn-Cache",
+    "pnpm-store": "pnpm-Store",
+    "pip-cache": "pip-Cache",
+    "uv-cache": "uv-Cache",
+    "poetry-cache": "Poetry-Cache",
+    "cargo-registry": "Cargo-Registry-Cache",
+    "cargo-git-cache": "Cargo-Git-Cache",
+    "rustc-cache": "rustc-Cache",
+    "go-mod-cache": "Go-Modul-Cache",
+    "maven-repository": "lokales Maven-Repository",
+    "gradle-cache": "Gradle-Cache",
+    "ivy-cache": "Ivy/sbt-Cache",
+    "nuget-cache": "NuGet-Cache",
+    "gem-cache": "Ruby-Gems-Cache",
+    "composer-cache": "Composer-Cache",
+    "homebrew-cache": "Homebrew-Cache",
+    "deno-cache": "Deno-Cache",
+    "bun-cache": "Bun-Cache",
+    "app-caches": "Anwendungs-Caches",
+    "app-logs": "Anwendungsprotokolle",
+    "temp-files": "temporäre Dateien",
+    "trash": "Systempapierkorb",
+    "large-file": "Datei mit {{size}} (Limit: {{limit}})",
+    "old-file": "seit über {{days}} Tagen kein Zugriff",
+    "duplicate": "Gruppe von {{count}} identischen Dateien"
+  }
+}
