@@ -61,8 +61,15 @@ async fn start_scan(
     state: State<'_, ScanState>,
     request: ScanRequest,
 ) -> Result<Report, String> {
+    let config = AppConfig::load();
+    // Sem categorias explícitas no request, usa as categorias persistidas
+    // nas configurações (o usuário pode desligar caches de pacotes, lixeira…).
     let categories: Vec<CategoryKind> = if request.categories.is_empty() {
-        CategoryKind::DEFAULT_ENABLED.to_vec()
+        if config.categories.is_empty() {
+            CategoryKind::DEFAULT_ENABLED.to_vec()
+        } else {
+            config.categories.clone()
+        }
     } else {
         request
             .categories
@@ -73,7 +80,6 @@ async fn start_scan(
             .collect::<Result<_, _>>()?
     };
 
-    let config = AppConfig::load();
     let options = ScanOptions {
         roots: request.roots.into_iter().map(Into::into).collect(),
         categories,

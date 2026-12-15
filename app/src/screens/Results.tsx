@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { AlertTriangle, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { addIgnorePattern } from "@/lib/ipc";
+import { FindingIcon } from "@/components/FindingIcon";
 import { formatBytes, shortenPath } from "@/lib/utils";
 import type { CategoryKind, Report, Risk } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -196,6 +197,7 @@ export function ResultsScreen({
                       onCheckedChange={() => toggle(f.path)}
                       onClick={(e) => e.stopPropagation()}
                     />
+                    <FindingIcon finding={f} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-mono text-sm" title={f.path}>
                         {shortenPath(f.path, 72)}

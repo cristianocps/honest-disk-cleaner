@@ -5,19 +5,21 @@ import {
   BellRing,
   CalendarClock,
   FolderX,
+  ListChecks,
   Loader2,
   Sparkles,
   X,
 } from "lucide-react";
 import {
   addIgnorePattern,
+  getCategories,
   getScheduleStatus,
   installSchedule,
   removeIgnorePattern,
   saveConfig,
   uninstallSchedule,
 } from "@/lib/ipc";
-import type { AppConfig, ScheduleStatus } from "@/lib/types";
+import type { AppConfig, CategoryInfo, CategoryKind, ScheduleStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -44,12 +46,14 @@ export function SettingsScreen({
   onBack: () => void;
 }) {
   const [status, setStatus] = useState<ScheduleStatus | null>(null);
+  const [categories, setCategories] = useState<CategoryInfo[]>([]);
   const [busy, setBusy] = useState(false);
   const [newPattern, setNewPattern] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getScheduleStatus().then(setStatus).catch(() => setStatus(null));
+    getCategories().then(setCategories).catch(() => setCategories([]));
   }, []);
 
   const persist = async (next: AppConfig) => {
@@ -123,8 +127,17 @@ export function SettingsScreen({
     }
   };
 
+  const toggleCategory = async (id: CategoryKind, enabled: boolean) => {
+    const current = config.categories;
+    const next = enabled ? [...current, id] : current.filter((c) => c !== id);
+    // Nunca deixa o scan sem nenhuma categoria.
+    if (next.length === 0) return;
+    await persist({ ...config, categories: next });
+  };
+
   return (
-    <div className="mx-auto flex h-full w-full max-w-xl flex-col gap-2.5 px-6 py-4">
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-2.5 px-6 py-4">
       <div className="flex shrink-0 items-center gap-3">
         <Button variant="ghost" size="icon" onClick={onBack} aria-label="Voltar">
           <ArrowLeft className="h-4 w-4" />
@@ -215,6 +228,40 @@ export function SettingsScreen({
         )}
       </div>
 
+      {/* Categorias do scan */}
+      <div className="glass shrink-0 rounded-2xl border p-3.5">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <ListChecks className="h-4 w-4 text-muted-foreground" />
+          Categorias do scan
+        </div>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
+          O que procurar a cada escaneamento. Categorias lentas ficam fora do padrão.
+        </p>
+        <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2">
+          {categories.map((c) => {
+            const enabled = config.categories.includes(c.id);
+            const isLastEnabled = enabled && config.categories.length === 1;
+            return (
+              <div key={c.id} className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate text-xs" title={c.description}>
+                  {c.title}
+                  {c.optIn && (
+                    <span className="ml-1 text-[10px] text-muted-foreground">(lento)</span>
+                  )}
+                </span>
+                <Switch
+                  checked={enabled}
+                  disabled={isLastEnabled}
+                  onCheckedChange={(v) => toggleCategory(c.id, v)}
+                  aria-label={`Categoria ${c.title}`}
+                  className="scale-90"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Limiares */}
       <div className="glass shrink-0 rounded-2xl border p-3.5">
         <div className="grid grid-cols-2 gap-4">
@@ -256,7 +303,7 @@ export function SettingsScreen({
       </div>
 
       {/* Ignorados */}
-      <div className="glass flex min-h-0 flex-1 flex-col rounded-2xl border p-3.5">
+      <div className="glass flex min-h-[11rem] flex-1 flex-col rounded-2xl border p-3.5">
         <div className="flex items-center gap-2 text-sm font-medium">
           <FolderX className="h-4 w-4 text-muted-foreground" />
           Ignorados
@@ -310,6 +357,7 @@ export function SettingsScreen({
         <Sparkles className="h-3 w-3" />
         Fucking Honest Disk Cleaner — nada é removido sem a sua confirmação.
       </p>
+      </div>
     </div>
   );
 }

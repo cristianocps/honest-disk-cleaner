@@ -418,7 +418,8 @@ impl Scanner {
                 let (size, count) = dir_size_cancellable(&path, &progress);
                 progress.inc_files(count);
                 let mut finding =
-                    Finding::new(path, rule.category, size, count, rule.risk, rule.reason);
+                    Finding::new(path, rule.category, size, count, rule.risk, rule.reason)
+                        .with_kind(rule.id);
                 if rule.category == CategoryKind::DevArtifacts && stale_days > 0 {
                     if let Some(days) = project_stale_days(&finding.path) {
                         if days >= stale_days {
@@ -435,15 +436,15 @@ impl Scanner {
     /// Alvos absolutos: caches de package managers, caches de sistema, lixeira —
     /// incluídos apenas quando cobertos por alguma raiz do scan.
     fn scan_absolute_targets(&self, roots: &[PathBuf]) -> Result<Vec<Finding>> {
-        let mut specs: Vec<(PathBuf, CategoryKind, &'static str, Risk)> = Vec::new();
+        let mut specs: Vec<(PathBuf, CategoryKind, &'static str, &'static str, Risk)> = Vec::new();
 
         if self
             .options
             .categories
             .contains(&CategoryKind::PackageCaches)
         {
-            for (p, reason, risk) in rules::package_cache_paths() {
-                specs.push((p, CategoryKind::PackageCaches, reason, risk));
+            for (p, id, reason, risk) in rules::package_cache_paths() {
+                specs.push((p, CategoryKind::PackageCaches, id, reason, risk));
             }
         }
         if self
@@ -451,13 +452,19 @@ impl Scanner {
             .categories
             .contains(&CategoryKind::SystemCaches)
         {
-            for (p, reason, risk) in rules::system_cache_paths() {
-                specs.push((p, CategoryKind::SystemCaches, reason, risk));
+            for (p, id, reason, risk) in rules::system_cache_paths() {
+                specs.push((p, CategoryKind::SystemCaches, id, reason, risk));
             }
         }
         if self.options.categories.contains(&CategoryKind::Trash) {
             if let Some(p) = trash_path() {
-                specs.push((p, CategoryKind::Trash, "lixeira do sistema", Risk::Safe));
+                specs.push((
+                    p,
+                    CategoryKind::Trash,
+                    "trash",
+                    "lixeira do sistema",
+                    Risk::Safe,
+                ));
             }
         }
 
@@ -475,13 +482,13 @@ impl Scanner {
         let progress = Arc::clone(&self.progress);
         let findings: Vec<Finding> = covered
             .into_par_iter()
-            .map(|(path, category, reason, risk)| -> Result<Finding> {
+            .map(|(path, category, id, reason, risk)| -> Result<Finding> {
                 if progress.is_cancelled() {
                     return Err(Error::Cancelled);
                 }
                 let (size, count) = dir_size_cancellable(&path, &progress);
                 progress.inc_findings();
-                Ok(Finding::new(path, category, size, count, risk, reason))
+                Ok(Finding::new(path, category, size, count, risk, reason).with_kind(id))
             })
             .collect::<Result<Vec<_>>>()?;
         Ok(findings)
@@ -515,7 +522,8 @@ impl Scanner {
                                 humansize::BINARY
                             )
                         ),
-                    );
+                    )
+                    .with_kind("large-file");
                     f.last_accessed = atime.map(chrono::DateTime::<chrono::Utc>::from);
                     out.push(f);
                 }
@@ -532,7 +540,8 @@ impl Scanner {
                             1,
                             Risk::Review,
                             format!("sem acesso há mais de {} dias", self.options.old_file_days),
-                        );
+                        )
+                        .with_kind("old-file");
                         f.last_accessed = atime.map(chrono::DateTime::<chrono::Utc>::from);
                         out.push(f);
                     }
@@ -607,7 +616,8 @@ impl Scanner {
                     1,
                     Risk::Review,
                     format!("grupo de {} arquivos idênticos", group.len()),
-                );
+                )
+                .with_kind("duplicate");
                 f.duplicate_group = Some(group_id);
                 findings.push(f);
             }

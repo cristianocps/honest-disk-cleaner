@@ -13,6 +13,9 @@ use crate::report::Risk;
 /// Uma regra de detecção baseada em nome + marker opcional.
 #[derive(Debug, Clone)]
 pub struct Rule {
+    /// Identificador estável da regra (vira `Finding.kind`; usado pela GUI
+    /// para escolher ícone e por automações).
+    pub id: &'static str,
     /// Categoria produzida quando a regra casa.
     pub category: CategoryKind,
     /// Nomes exatos de diretório/arquivo que disparam a regra.
@@ -56,6 +59,7 @@ impl Rule {
 /// Regras de artefatos de desenvolvimento (M1).
 pub const DEV_RULES: &[Rule] = &[
     Rule {
+        id: "node-modules",
         category: CategoryKind::DevArtifacts,
         names: &["node_modules"],
         markers: &["package.json"],
@@ -65,6 +69,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "rust-target",
         category: CategoryKind::DevArtifacts,
         names: &["target"],
         markers: &["Cargo.toml"],
@@ -74,6 +79,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "python-venv",
         category: CategoryKind::DevArtifacts,
         names: &["venv", ".venv"],
         markers: &["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"],
@@ -83,6 +89,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "python-bytecode",
         category: CategoryKind::DevArtifacts,
         names: &["__pycache__"],
         markers: &[],
@@ -92,6 +99,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "frontend-build",
         category: CategoryKind::DevArtifacts,
         names: &[
             "dist",
@@ -109,6 +117,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "cocoapods",
         category: CategoryKind::DevArtifacts,
         names: &["Pods"],
         markers: &["Podfile"],
@@ -118,6 +127,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "xcode-derived-data",
         category: CategoryKind::DevArtifacts,
         names: &["DerivedData"],
         markers: &[],
@@ -127,6 +137,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "gradle-project-cache",
         category: CategoryKind::DevArtifacts,
         names: &[".gradle"],
         markers: &["build.gradle", "build.gradle.kts", "settings.gradle"],
@@ -136,6 +147,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "python-tool-cache",
         category: CategoryKind::DevArtifacts,
         names: &[".pytest_cache", ".mypy_cache", ".ruff_cache"],
         markers: &[],
@@ -145,6 +157,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "dart-tool",
         category: CategoryKind::DevArtifacts,
         names: &[".dart_tool", ".pub-cache"],
         markers: &["pubspec.yaml"],
@@ -154,6 +167,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "php-vendor",
         category: CategoryKind::DevArtifacts,
         names: &["vendor"],
         markers: &["composer.json"],
@@ -163,6 +177,7 @@ pub const DEV_RULES: &[Rule] = &[
         requires_project_context: false,
     },
     Rule {
+        id: "zig-build",
         category: CategoryKind::DevArtifacts,
         names: &[".zig-cache", "zig-out"],
         markers: &["build.zig"],
@@ -180,9 +195,9 @@ pub fn walk_rules() -> &'static [Rule] {
 }
 
 /// Caminhos absolutos de caches de gerenciadores de pacotes, resolvidos por OS.
-/// Retorna (caminho, razão, risco). Só inclui caminhos que existem.
-pub fn package_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
-    let mut out: Vec<(std::path::PathBuf, &'static str, Risk)> = Vec::new();
+/// Retorna (caminho, id, razão, risco). Só inclui caminhos que existem.
+pub fn package_cache_paths() -> Vec<(std::path::PathBuf, &'static str, &'static str, Risk)> {
+    let mut out: Vec<(std::path::PathBuf, &'static str, &'static str, Risk)> = Vec::new();
     let Some(dirs) = directories::BaseDirs::new() else {
         return out;
     };
@@ -191,55 +206,119 @@ pub fn package_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
     #[allow(unused_variables)]
     let data = dirs.data_dir();
 
-    let mut push = |path: std::path::PathBuf, reason: &'static str, risk: Risk| {
-        if path.is_dir() {
-            out.push((path, reason, risk));
-        }
-    };
+    let mut push =
+        |path: std::path::PathBuf, id: &'static str, reason: &'static str, risk: Risk| {
+            if path.is_dir() {
+                out.push((path, id, reason, risk));
+            }
+        };
 
     // npm / yarn / pnpm
-    push(home.join(".npm"), "cache do npm", Risk::Safe);
-    push(home.join(".yarn/cache"), "cache do Yarn", Risk::Safe);
+    push(home.join(".npm"), "npm-cache", "cache do npm", Risk::Safe);
+    push(
+        home.join(".yarn/cache"),
+        "yarn-cache",
+        "cache do Yarn",
+        Risk::Safe,
+    );
     #[cfg(target_os = "macos")]
-    push(home.join("Library/pnpm/store"), "store do pnpm", Risk::Safe);
+    push(
+        home.join("Library/pnpm/store"),
+        "pnpm-store",
+        "store do pnpm",
+        Risk::Safe,
+    );
     #[cfg(target_os = "linux")]
-    push(data.join("pnpm/store"), "store do pnpm", Risk::Safe);
+    push(
+        data.join("pnpm/store"),
+        "pnpm-store",
+        "store do pnpm",
+        Risk::Safe,
+    );
     #[cfg(target_os = "windows")]
-    push(data.join("pnpm-store"), "store do pnpm", Risk::Safe);
+    push(
+        data.join("pnpm-store"),
+        "pnpm-store",
+        "store do pnpm",
+        Risk::Safe,
+    );
 
-    // Python: pip / uv / pipenv / poetry
-    push(cache.join("pip"), "cache do pip", Risk::Safe);
-    push(cache.join("uv"), "cache do uv", Risk::Safe);
-    push(cache.join("pypoetry"), "cache do Poetry", Risk::Safe);
+    // Python: pip / uv / poetry
+    push(cache.join("pip"), "pip-cache", "cache do pip", Risk::Safe);
+    push(cache.join("uv"), "uv-cache", "cache do uv", Risk::Safe);
+    push(
+        cache.join("pypoetry"),
+        "poetry-cache",
+        "cache do Poetry",
+        Risk::Safe,
+    );
 
     // Rust: cargo registry + caches do rustc
     push(
         home.join(".cargo/registry"),
+        "cargo-registry",
         "registry cache do Cargo",
         Risk::Safe,
     );
-    push(home.join(".cargo/git"), "cache git do Cargo", Risk::Safe);
-    push(cache.join("rustc"), "cache do rustc", Risk::Safe);
+    push(
+        home.join(".cargo/git"),
+        "cargo-git-cache",
+        "cache git do Cargo",
+        Risk::Safe,
+    );
+    push(
+        cache.join("rustc"),
+        "rustc-cache",
+        "cache do rustc",
+        Risk::Safe,
+    );
 
     // Go
-    push(home.join("go/pkg/mod"), "module cache do Go", Risk::Safe);
+    push(
+        home.join("go/pkg/mod"),
+        "go-mod-cache",
+        "module cache do Go",
+        Risk::Safe,
+    );
 
     // JVM: maven / gradle / sbt
     push(
         home.join(".m2/repository"),
+        "maven-repository",
         "repositório local Maven",
         Risk::Review,
     );
-    push(home.join(".gradle/caches"), "cache do Gradle", Risk::Safe);
-    push(home.join(".ivy2/cache"), "cache do Ivy/sbt", Risk::Safe);
+    push(
+        home.join(".gradle/caches"),
+        "gradle-cache",
+        "cache do Gradle",
+        Risk::Safe,
+    );
+    push(
+        home.join(".ivy2/cache"),
+        "ivy-cache",
+        "cache do Ivy/sbt",
+        Risk::Safe,
+    );
 
     // .NET
-    push(home.join(".nuget/packages"), "cache do NuGet", Risk::Safe);
+    push(
+        home.join(".nuget/packages"),
+        "nuget-cache",
+        "cache do NuGet",
+        Risk::Safe,
+    );
 
     // Ruby / PHP
-    push(home.join(".gem"), "cache de gems Ruby", Risk::Review);
+    push(
+        home.join(".gem"),
+        "gem-cache",
+        "cache de gems Ruby",
+        Risk::Review,
+    );
     push(
         home.join(".composer/cache"),
+        "composer-cache",
         "cache do Composer",
         Risk::Safe,
     );
@@ -249,20 +328,32 @@ pub fn package_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
     {
         push(
             home.join("Library/Caches/Homebrew"),
+            "homebrew-cache",
             "cache do Homebrew",
             Risk::Safe,
         );
     }
 
     // Deno / Bun
-    push(cache.join("deno"), "cache do Deno", Risk::Safe);
-    push(home.join(".bun/install/cache"), "cache do Bun", Risk::Safe);
+    push(
+        cache.join("deno"),
+        "deno-cache",
+        "cache do Deno",
+        Risk::Safe,
+    );
+    push(
+        home.join(".bun/install/cache"),
+        "bun-cache",
+        "cache do Bun",
+        Risk::Safe,
+    );
 
     out
 }
 
 /// Caminhos de caches de sistema/aplicativos por OS (lista curada).
-pub fn system_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
+/// Retorna (caminho, id, razão, risco).
+pub fn system_cache_paths() -> Vec<(std::path::PathBuf, &'static str, &'static str, Risk)> {
     let mut out = Vec::new();
     let Some(dirs) = directories::BaseDirs::new() else {
         return out;
@@ -276,13 +367,19 @@ pub fn system_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
         if caches.is_dir() {
             out.push((
                 caches,
+                "app-caches",
                 "caches de aplicativos (~/Library/Caches)",
                 Risk::Review,
             ));
         }
         let logs = home.join("Library/Logs");
         if logs.is_dir() {
-            out.push((logs, "logs de aplicativos (~/Library/Logs)", Risk::Review));
+            out.push((
+                logs,
+                "app-logs",
+                "logs de aplicativos (~/Library/Logs)",
+                Risk::Review,
+            ));
         }
     }
 
@@ -290,7 +387,12 @@ pub fn system_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
     {
         let cache = dirs.cache_dir().to_path_buf();
         if cache.is_dir() {
-            out.push((cache, "caches de aplicativos (~/.cache)", Risk::Review));
+            out.push((
+                cache,
+                "app-caches",
+                "caches de aplicativos (~/.cache)",
+                Risk::Review,
+            ));
         }
     }
 
@@ -303,7 +405,7 @@ pub fn system_cache_paths() -> Vec<(std::path::PathBuf, &'static str, Risk)> {
         {
             let temp = local.join("Temp");
             if temp.is_dir() {
-                out.push((temp, "arquivos temporários", Risk::Review));
+                out.push((temp, "temp-files", "arquivos temporários", Risk::Review));
             }
         }
     }

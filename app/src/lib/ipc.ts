@@ -321,17 +321,17 @@ async function mockScan(_request: ScanRequest): Promise<Report> {
     });
   }
   const findings: Finding[] = [
-    { path: "/Users/voce/projetos/loja/node_modules", category: "dev-artifacts", size_bytes: 1_284_000_000, file_count: 48213, risk: "safe", reason: "dependências Node.js (reinstaláveis)" },
-    { path: "/Users/voce/projetos/api-rust/target", category: "dev-artifacts", size_bytes: 3_912_000_000, file_count: 15230, risk: "safe", reason: "artefatos de build Rust" },
-    { path: "/Users/voce/projetos/etl/.venv", category: "dev-artifacts", size_bytes: 486_000_000, file_count: 5122, risk: "safe", reason: "ambiente virtual Python" },
-    { path: "/Users/voce/.npm", category: "package-caches", size_bytes: 2_104_000_000, file_count: 81234, risk: "safe", reason: "cache do npm" },
-    { path: "/Users/voce/.cargo/registry", category: "package-caches", size_bytes: 5_602_000_000, file_count: 120982, risk: "safe", reason: "registry cache do Cargo" },
-    { path: "/Users/voce/Library/Caches", category: "system-caches", size_bytes: 7_301_000_000, file_count: 64201, risk: "review", reason: "caches de aplicativos" },
-    { path: "/Users/voce/.Trash", category: "trash", size_bytes: 912_000_000, file_count: 412, risk: "safe", reason: "lixeira do sistema" },
-    { path: "/Users/voce/Downloads/video-raw.mov", category: "large-files", size_bytes: 4_812_000_000, file_count: 1, risk: "review", reason: "arquivo com 4.5 GiB", last_accessed: "2025-08-14T10:00:00Z" },
-    { path: "/Users/voce/Downloads/backup-antigo.zip", category: "old-files", size_bytes: 2_340_000_000, file_count: 1, risk: "review", reason: "sem acesso há mais de 365 dias", last_accessed: "2024-11-02T10:00:00Z" },
-    { path: "/Users/voce/Fotos/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", duplicate_group: 1 },
-    { path: "/Users/voce/Fotos/cópia/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", duplicate_group: 1 },
+    { path: "/Users/voce/projetos/loja/node_modules", category: "dev-artifacts", size_bytes: 1_284_000_000, file_count: 48213, risk: "safe", reason: "dependências Node.js (reinstaláveis)", kind: "node-modules" },
+    { path: "/Users/voce/projetos/api-rust/target", category: "dev-artifacts", size_bytes: 3_912_000_000, file_count: 15230, risk: "safe", reason: "artefatos de build Rust", kind: "rust-target" },
+    { path: "/Users/voce/projetos/etl/.venv", category: "dev-artifacts", size_bytes: 486_000_000, file_count: 5122, risk: "safe", reason: "ambiente virtual Python", kind: "python-venv" },
+    { path: "/Users/voce/.npm", category: "package-caches", size_bytes: 2_104_000_000, file_count: 81234, risk: "safe", reason: "cache do npm", kind: "npm-cache" },
+    { path: "/Users/voce/.cargo/registry", category: "package-caches", size_bytes: 5_602_000_000, file_count: 120982, risk: "safe", reason: "registry cache do Cargo", kind: "cargo-registry" },
+    { path: "/Users/voce/Library/Caches", category: "system-caches", size_bytes: 7_301_000_000, file_count: 64201, risk: "review", reason: "caches de aplicativos", kind: "app-caches" },
+    { path: "/Users/voce/.Trash", category: "trash", size_bytes: 912_000_000, file_count: 412, risk: "safe", reason: "lixeira do sistema", kind: "trash" },
+    { path: "/Users/voce/Downloads/video-raw.mov", category: "large-files", size_bytes: 4_812_000_000, file_count: 1, risk: "review", reason: "arquivo com 4.5 GiB", kind: "large-file", last_accessed: "2025-08-14T10:00:00Z" },
+    { path: "/Users/voce/Downloads/backup-antigo.zip", category: "old-files", size_bytes: 2_340_000_000, file_count: 1, risk: "review", reason: "sem acesso há mais de 365 dias", kind: "old-file", last_accessed: "2024-11-02T10:00:00Z" },
+    { path: "/Users/voce/Fotos/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", kind: "duplicate", duplicate_group: 1 },
+    { path: "/Users/voce/Fotos/cópia/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", kind: "duplicate", duplicate_group: 1 },
   ];
   const byCat = new Map<string, { total: number; items: number; files: number }>();
   for (const f of findings) {

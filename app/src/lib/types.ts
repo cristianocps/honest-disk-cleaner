@@ -18,6 +18,8 @@ export interface Finding {
   file_count: number;
   risk: Risk;
   reason: string;
+  /** Id estável do tipo (regra/alvo que casou): "node-modules", "pnpm-store"… */
+  kind?: string | null;
   duplicate_group?: number | null;
   last_accessed?: string | null;
   stale_days?: number | null;

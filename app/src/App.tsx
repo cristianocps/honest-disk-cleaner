@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ThemeProvider } from "@/lib/theme";
-import { cleanSelected, getConfig } from "@/lib/ipc";
+import { cleanSelected, getConfig, isTauri } from "@/lib/ipc";
 import type { AppConfig, Finding, Report } from "@/lib/types";
 import { WelcomeScreen } from "@/screens/Welcome";
 import { ScanningScreen } from "@/screens/Scanning";
@@ -45,6 +45,19 @@ export default function App() {
     getConfig()
       .then(setConfig)
       .catch(() => {});
+  }, []);
+
+  // Deep-links de demonstração (modo browser/mock): "#scan" inicia um scan
+  // falso e "#settings" abre as configurações. Útil para screenshots.
+  useEffect(() => {
+    if (isTauri) return;
+    const hash = window.location.hash;
+    if (hash === "#scan") {
+      beginScan({ roots: ["/Users/voce"], categories: defaultConfig.categories });
+    } else if (hash === "#settings") {
+      setScreen("settings");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const beginScan = (cfg: ScanConfig) => {

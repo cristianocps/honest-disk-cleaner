@@ -43,6 +43,11 @@ pub struct Finding {
     pub risk: Risk,
     /// Descrição curta do porquê foi detectado (ex.: regra que casou).
     pub reason: String,
+    /// Identificador estável do tipo de achado (id da regra ou do alvo
+    /// absoluto, ex.: "node-modules", "pnpm-store"). Usado pela GUI para
+    /// ícones e por automações; `None` em relatórios antigos.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// Para duplicatas: grupo de hash compartilhado.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duplicate_group: Option<u64>,
@@ -71,10 +76,17 @@ impl Finding {
             file_count,
             risk,
             reason: reason.into(),
+            kind: None,
             duplicate_group: None,
             last_accessed: None,
             stale_days: None,
         }
+    }
+
+    /// Atribui o identificador estável do tipo de achado.
+    pub fn with_kind(mut self, kind: impl Into<String>) -> Self {
+        self.kind = Some(kind.into());
+        self
     }
 
     /// Marca o achado como pertencente a um projeto parado há `days` dias.
