@@ -124,19 +124,21 @@ jobs:
             --config src-tauri/tauri.mas.conf.json \
             -- --features mas
 
+      # O target dir do cargo fica na RAIZ do workspace (não em app/): usa-se
+      # caminho absoluto para achar o .app independente do working-directory.
       # Ordem importa: embute o profile ANTES de assinar (o profile é coberto
       # pela assinatura) e depois assina o bundle inteiro com as entitlements
       # de sandbox e a identidade "3rd Party Mac Developer Application".
       - name: Embute profile + assina .app
-        working-directory: app
         env:
           MAS_APP_SIGNING_IDENTITY: ${{ secrets.MAS_APP_SIGNING_IDENTITY }}
         run: |
           set -euo pipefail
-          APP="target/universal-apple-darwin/release/bundle/macos/${APP_NAME}.app"
+          APP="$GITHUB_WORKSPACE/target/universal-apple-darwin/release/bundle/macos/${APP_NAME}.app"
+          [ -d "$APP" ] || { echo "::error::.app não encontrado em $APP"; ls -la "$GITHUB_WORKSPACE/target/universal-apple-darwin/release/bundle/macos/" 2>/dev/null || true; exit 1; }
           cp /tmp/mas.provisionprofile "$APP/Contents/embedded.provisionprofile"
           codesign --force --deep --options runtime --timestamp \
-            --entitlements src-tauri/entitlements.mas.plist \
+            --entitlements app/src-tauri/entitlements.mas.plist \
             --sign "$MAS_APP_SIGNING_IDENTITY" "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
           echo "assinatura verificada"
@@ -147,7 +149,7 @@ jobs:
           MAS_INSTALLER_SIGNING_IDENTITY: ${{ secrets.MAS_INSTALLER_SIGNING_IDENTITY }}
         run: |
           set -euo pipefail
-          APP="target/universal-apple-darwin/release/bundle/macos/${APP_NAME}.app"
+          APP="$GITHUB_WORKSPACE/target/universal-apple-darwin/release/bundle/macos/${APP_NAME}.app"
           TAG="${{ github.event.inputs.tag }}"
           PKG="${APP_NAME// /}-${TAG#v}.pkg"
           productbuild --component "$APP" /Applications \
