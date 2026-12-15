@@ -31,7 +31,7 @@ fn protected_subtrees() -> Vec<PathBuf> {
 }
 
 /// Verifica se `path` é protegido: caminho exato, dentro de subárvore
-/// protegida, ou ancestral de um caminho protegido.
+/// protegida, ancestral de um caminho protegido, ou contexto de instalação.
 pub fn is_protected(path: &Path) -> bool {
     let canonical = normalize(path);
     let exact_hit = protected_exact().iter().any(|e| {
@@ -42,7 +42,81 @@ pub fn is_protected(path: &Path) -> bool {
         let s = normalize(s);
         canonical == s || canonical.starts_with(&s) || s.starts_with(&canonical)
     });
-    exact_hit || subtree_hit
+    exact_hit || subtree_hit || is_install_context(path)
+}
+
+/// Componentes (match exato) que marcam uma árvore de instalação gerenciada:
+/// toolchains, gerenciadores de versão, prefixos de pacotes e diretórios de
+/// apps do Windows. Um clone de projeto praticamente nunca usa esses nomes.
+const INSTALL_COMPONENTS: &[&str] = &[
+    // Gerenciadores de versão / toolchains (apps globais instalados aqui).
+    ".nvm",
+    ".volta",
+    ".asdf",
+    ".pyenv",
+    ".rbenv",
+    ".rustup",
+    ".sdkman",
+    ".gvm",
+    // Composer global (~/.composer tem composer.json + vendor).
+    ".composer",
+    // Prefixos Homebrew (qualquer capitalização observada + linuxbrew).
+    "homebrew",
+    "Homebrew",
+    "Cellar",
+    "Caskroom",
+    ".linuxbrew",
+    // Instalações Windows (scoop: ~/scoop/apps).
+    "Program Files",
+    "Program Files (x86)",
+    "scoop",
+];
+
+/// Sequências finais de componentes que marcam instalação gerenciada.
+/// (Nomes genéricos demais para casar sozinhos — ex.: `pipx` pode ser um
+/// clone de projeto, mas `~/.local/pipx` é sempre a instalação do pipx.)
+const INSTALL_SUFFIXES: &[&[&str]] = &[
+    &[".local", "pipx"],
+    &[".local", "share", "uv", "tools"],
+    &[".local", "share", "mise"],
+    &[".local", "share", "pnpm", "global"],
+    &[".bun", "install", "global"],
+    &["Library", "pnpm", "global"],
+    &["AppData", "Local", "Programs"],
+    &["AppData", "Roaming", "npm", "node_modules"],
+    &["usr", "local", "lib", "node_modules"],
+    &["usr", "local", "n", "versions"],
+    &[".local", "share", "flatpak", "app"],
+    &[".config", "composer"],
+    &[".yarn", "global"],
+    &[".config", "yarn", "global"],
+];
+
+/// Verdadeiro se `path` está dentro de uma árvore de instalação de app ou
+/// toolchain gerenciada (bundle `.app`, nvm, pipx, Homebrew, Program Files…).
+///
+/// Nesses locais, "pastas de dependência" (`node_modules`, `vendor`,
+/// `__pycache__`, …) NÃO são lixo regenerável — são partes internas de um
+/// app instalado, e removê-las quebra o app. Lógica pura de componentes;
+/// não toca o filesystem e é barata o bastante para rodar por diretório
+/// durante o walk.
+pub fn is_install_context(path: &Path) -> bool {
+    let comps: Vec<&str> = path
+        .components()
+        .filter_map(|c| match c {
+            Component::Normal(s) => s.to_str(),
+            _ => None,
+        })
+        .collect();
+    let component_hit = comps
+        .iter()
+        .any(|c| c.ends_with(".app") || INSTALL_COMPONENTS.contains(c));
+    if component_hit {
+        return true;
+    }
+    INSTALL_SUFFIXES
+        .iter()
+        .any(|seq| comps.windows(seq.len()).any(|w| w == *seq))
 }
 
 /// Normaliza removendo `.` e resolvendo `..` lexicalmente (sem tocar o FS).
@@ -93,5 +167,69 @@ mod tests {
     fn normalizacao_resolve_dotdot() {
         let p = normalize(Path::new("/a/b/../c"));
         assert_eq!(p, PathBuf::from("/a/c"));
+    }
+
+    #[test]
+    fn app_bundles_sao_contexto_de_instalacao() {
+        assert!(is_install_context(Path::new(
+            "/Applications/Slack.app/Contents/Resources/app/node_modules"
+        )));
+        assert!(is_install_context(Path::new(
+            "/Users/x/Applications/Foo.app"
+        )));
+        // Helper aninhado dentro de outro bundle.
+        assert!(is_install_context(Path::new(
+            "/Applications/Docker.app/Contents/Resources/Helper.app/Contents/MacOS"
+        )));
+    }
+
+    #[test]
+    fn toolchains_e_instalacoes_globais_sao_contexto_de_instalacao() {
+        assert!(is_install_context(Path::new(
+            "/Users/x/.nvm/versions/node/v22.0.0/lib/node_modules/npm/node_modules"
+        )));
+        assert!(is_install_context(Path::new(
+            "/opt/homebrew/Cellar/python@3.12"
+        )));
+        assert!(is_install_context(Path::new("/usr/local/Cellar/wget/1.21")));
+        assert!(is_install_context(Path::new(
+            "/Users/x/.local/pipx/venvs/ruff"
+        )));
+        assert!(is_install_context(Path::new(
+            "/Users/x/.local/share/uv/tools/ruff/lib/python3.12/site-packages/__pycache__"
+        )));
+        assert!(is_install_context(Path::new(
+            "/Users/x/Library/pnpm/global/5/node_modules"
+        )));
+        assert!(is_install_context(Path::new("/Users/x/.composer/vendor")));
+        assert!(is_install_context(Path::new(
+            "/c/Program Files/App/node_modules"
+        )));
+        assert!(is_install_context(Path::new(
+            "/Users/x/scoop/apps/git/current/vendor"
+        )));
+    }
+
+    #[test]
+    fn projetos_normais_nao_sao_contexto_de_instalacao() {
+        assert!(!is_install_context(Path::new(
+            "/Users/x/dev/meu-app/node_modules"
+        )));
+        assert!(!is_install_context(Path::new("/Users/x/repos/pipx/vendor")));
+        // Componente parecido mas não exato não casa.
+        assert!(!is_install_context(Path::new(
+            "/Users/x/dev/homebrew-tools/target"
+        )));
+        assert!(!is_install_context(Path::new("/tmp/meu.app2/data")));
+    }
+
+    #[test]
+    fn contexto_de_instalacao_e_protegido_na_limpeza() {
+        assert!(is_protected(Path::new(
+            "/Users/x/.nvm/versions/node/v22.0.0/lib/node_modules"
+        )));
+        assert!(is_protected(Path::new(
+            "/Users/x/Applications/Foo.app/Contents/Resources/app"
+        )));
     }
 }

@@ -31,6 +31,13 @@ scan padrão.
 - **Dry-run** disponível em CLI e GUI para simular antes.
 - **Caminhos protegidos** (`/System`, `/usr`, `/bin`, `/etc`, home como raiz, etc.) nunca
   são removidos — nem por acidente.
+- **Instalações gerenciadas são intocáveis**: bundles `.app`, toolchains e apps globais
+  de gerenciadores (`~/.nvm`, `~/.pyenv`, `~/.rustup`, Homebrew/`Cellar`, pipx, uv tools,
+  pnpm global, composer global, `Program Files`, scoop…) são tratados como unidades
+  opacas — o scanner não entra neles e a limpeza os recusa. Dependência de app
+  instalado não é lixo: apagá-la quebra o app.
+- **Caches curados não viram fragmentos**: store do pnpm, `~/.npm`, caches do sistema
+  e lixeira aparecem como UM achado agregado cada; o walk não desce dentro deles.
 - **Symlinks nunca são seguidos** durante a varredura.
 - Achados marcados por risco: `seguro` (cache regenerável), `revisar`, `cautela`.
 

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cristianocps.honest_disk_cleaner</id>
+  <name>Fucking Honest Disk Cleaner</name>
+  <summary>Honest disk cleanup, no ads</summary>
+  <summary xml:lang="pt_BR">Limpeza de disco honesta, sem propaganda</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer>
+    <name>Cristiano Silva</name>
+  </developer>
+  <url type="homepage">https://github.com/cristianocps/honest-disk-cleaner</url>
+  <url type="bugtracker">https://github.com/cristianocps/honest-disk-cleaner/issues</url>
+  <description>
+    <p>
+      Disk scanner and cleaner with honest risk classification: development
+      artifacts, package and system caches, trash, large/old files and
+      duplicates. Everything goes to the trash by default, with dry-run
+      available — no ads, no tricks.
+    </p>
+    <p xml:lang="pt_BR">
+      Scanner e limpador de disco com classificação honesta de risco:
+      artefatos de desenvolvimento, caches de pacotes e de sistema, lixeira,
+      arquivos grandes/antigos e duplicatas. Tudo vai para a lixeira por
+      padrão, com dry-run disponível — nenhum anúncio, nenhum truque.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.cristianocps.honest_disk_cleaner.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/cristianocps/honest-disk-cleaner/main/flathub/screenshots/results.png</image>
+      <caption>Scan results: recoverable space by category with per-item review</caption>
+      <caption xml:lang="pt_BR">Resultados do scan: espaço recuperável por categoria, com revisão item a item</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/cristianocps/honest-disk-cleaner/main/flathub/screenshots/welcome.png</image>
+      <caption>Start screen: pick what to scan for — nothing is removed without confirmation</caption>
+      <caption xml:lang="pt_BR">Tela inicial: escolha o que procurar — nada é removido sem confirmação</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/cristianocps/honest-disk-cleaner/main/flathub/screenshots/scanning.png</image>
+      <caption>Live scan progress with current path</caption>
+      <caption xml:lang="pt_BR">Progresso do scan em tempo real, com o caminho atual</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.1.0" date="2026-12-03">
+      <description>
+        <p>First release: categorized scan, safe cleanup and disk treemap.</p>
+        <p xml:lang="pt_BR">Primeira release: scan categorizado, limpeza segura e treemap de disco.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#1e1e2e</color>
+    <color type="primary" scheme_preference="dark">#11111b</color>
+  </branding>
+</component>

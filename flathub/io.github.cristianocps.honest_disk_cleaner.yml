@@ -1,0 +1,55 @@
+# Manifest Flathub do Fucking Honest Disk Cleaner.
+# Submissão: PR em github.com/flathub/flathub com este arquivo na raiz.
+# CANÔNICO (artefato publicado): finish-args e releases devem ser espelhados
+# no manifest de CI packaging/flatpak/dev.honestdiskcleaner.app.yml.
+id: io.github.cristianocps.honest_disk_cleaner
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: hdc-app
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+  env:
+    CARGO_HOME: /run/build/hdc-app/cargo
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    CARGO_NET_OFFLINE: "true"
+
+finish-args:
+  # IPC compartilhado é obrigatório para X11 (webview).
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # Leitura do disco inteiro do usuário (propósito do app: scan de disco).
+  - --filesystem=host:ro
+  # Escrita na lixeira do usuário (limpeza vai para ~/.local/share/Trash).
+  - --filesystem=home
+
+modules:
+  - name: hdc-app
+    buildsystem: simple
+    sources:
+      - type: git
+        url: https://github.com/cristianocps/honest-disk-cleaner.git
+        tag: v0.1.14
+        commit: 4e5f6f7f0c81039265c2e2b25ee18e92b3fd79d1
+      - cargo-sources.json
+      - node-sources.json
+    build-commands:
+      # Instala pnpm no builddir (corepack pode resolver versão errada).
+      - npm install -g pnpm@12.26.0 --prefix=$PWD/.pnpm-global --offline --cache=$PWD/npm-packages
+      # Frontend (Vite) — instala do cache offline.
+      - $PWD/.pnpm-global/bin/pnpm --dir app install --frozen-lockfile --offline --store-dir=$PWD/npm-packages
+      - $PWD/.pnpm-global/bin/pnpm --dir app build
+      # Binários Rust — cargo offline com cargo-sources.json.
+      - cargo build --release --locked --offline -p hdc-app -p hdc-cli
+      - install -Dm755 target/release/hdc-app /app/bin/hdc-app
+      - install -Dm755 target/release/hdc /app/bin/hdc
+      # Metadados freedesktop.
+      - install -Dm644 flathub/io.github.cristianocps.honest_disk_cleaner.desktop /app/share/applications/io.github.cristianocps.honest_disk_cleaner.desktop
+      - install -Dm644 flathub/io.github.cristianocps.honest_disk_cleaner.metainfo.xml /app/share/metainfo/io.github.cristianocps.honest_disk_cleaner.metainfo.xml
+      - install -Dm644 app/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.cristianocps.honest_disk_cleaner.png
+      - install -Dm644 app/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.cristianocps.honest_disk_cleaner.png

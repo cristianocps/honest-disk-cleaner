@@ -4,9 +4,11 @@
 #   flatpak-builder --user --install --force-clean build-dir packaging/flatpak/dev.honestdiskcleaner.app.yml
 #
 # O CI usa flatpak/flatpak-github-actions/flatpak-builder@v6 com este arquivo.
+# CÓPIA DE CI (artefato testado): finish-args devem espelhar o canônico
+# flathub/io.github.cristianocps.honest_disk_cleaner.yml.
 id: dev.honestdiskcleaner.app
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
   # GNOME SDK não inclui Rust nem Node — Node vem da extensão; Rust é

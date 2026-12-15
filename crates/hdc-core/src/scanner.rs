@@ -116,6 +116,11 @@ pub struct Scanner {
 /// de `par_iter` num pool pequeno), ele **aborta a iteração silenciosamente**,
 /// produzindo achados vazios/tamanhos zerados. Com um pool exclusivo e
 /// `busy_timeout: None` o deadlock-check nunca dispara e o walk é completo.
+///
+/// A stack de 8 MiB por thread replica a da thread principal: no macOS, threads
+/// secundárias têm apenas 512 KiB por padrão, e o processamento recursivo do
+/// jwalk (incluindo o drop de `DirEntry`s em árvores profundas) estoura essa
+/// stack facilmente.
 fn walk_pool() -> Arc<rayon::ThreadPool> {
     static POOL: std::sync::OnceLock<Arc<rayon::ThreadPool>> = std::sync::OnceLock::new();
     Arc::clone(POOL.get_or_init(|| {
@@ -126,6 +131,7 @@ fn walk_pool() -> Arc<rayon::ThreadPool> {
             rayon::ThreadPoolBuilder::new()
                 .num_threads(threads)
                 .thread_name(|i| format!("hdc-walk-{i}"))
+                .stack_size(8 * 1024 * 1024)
                 .build()
                 .expect("pool dedicado do jwalk"),
         )
@@ -241,12 +247,43 @@ impl Scanner {
         }
 
         let progress = Arc::clone(&self.progress);
-        let exclusions: Vec<PathBuf> = self
+        let mut exclusions: Vec<PathBuf> = self
             .options
             .exclude_paths
             .iter()
             .map(|p| normalize_prefix(p))
             .collect();
+        // Caches curados (store do pnpm, ~/.npm, caches do sistema, lixeira)
+        // já viram UM achado agregado via scan_absolute_targets. Excluí-los do
+        // walk evita fragmentos internos (ex.: `dist` de cada pacote do store)
+        // e contagem dupla de tamanho.
+        if self
+            .options
+            .categories
+            .contains(&CategoryKind::PackageCaches)
+        {
+            exclusions.extend(
+                rules::package_cache_paths()
+                    .into_iter()
+                    .map(|(p, ..)| normalize_prefix(&p)),
+            );
+        }
+        if self
+            .options
+            .categories
+            .contains(&CategoryKind::SystemCaches)
+        {
+            exclusions.extend(
+                rules::system_cache_paths()
+                    .into_iter()
+                    .map(|(p, ..)| normalize_prefix(&p)),
+            );
+        }
+        if self.options.categories.contains(&CategoryKind::Trash) {
+            if let Some(p) = trash_path() {
+                exclusions.push(normalize_prefix(&p));
+            }
+        }
         let ignore_set = build_ignore_set(&self.options.ignore_patterns);
         let collect_files = self.options.categories.iter().any(|c| {
             matches!(
@@ -305,6 +342,13 @@ impl Scanner {
                         }
                         if ft.is_dir() {
                             let dir_path = entry.path();
+                            // Instalações gerenciadas (bundles .app, toolchains,
+                            // apps globais de gerenciadores) são unidades opacas:
+                            // não casar regras nem atravessar. Dependências aqui
+                            // não são lixo — removê-las quebra o app instalado.
+                            if crate::safety::is_install_context(&dir_path) {
+                                return false;
+                            }
                             if let Some(rule) = rules::walk_rules()
                                 .iter()
                                 .find(|r| r.matches(&name, &dir_path, true))
@@ -788,6 +832,43 @@ mod tests {
         // Apenas o diretório real aparece; o symlink não é seguido nem listado.
         assert_eq!(report.findings.len(), 1);
         assert!(report.findings[0].path.starts_with(&real));
+    }
+
+    #[test]
+    fn instalacoes_gerenciadas_nao_geram_achados() {
+        let tmp = tempfile::tempdir().unwrap();
+
+        // App Electron instalado: node_modules + package.json dentro de .app.
+        let app = tmp.path().join("Slack.app/Contents/Resources/app");
+        fs::create_dir_all(app.join("node_modules/dep")).unwrap();
+        fs::write(app.join("package.json"), "{}").unwrap();
+        fs::write(app.join("node_modules/dep/index.js"), "x").unwrap();
+
+        // Toolchain global (nvm): node_modules dentro da instalação do npm.
+        let nvm = tmp
+            .path()
+            .join(".nvm/versions/node/v22.0.0/lib/node_modules/npm");
+        fs::create_dir_all(nvm.join("node_modules")).unwrap();
+        fs::write(nvm.join("package.json"), "{}").unwrap();
+
+        // pipx: venv de ferramenta instalada.
+        let pipx = tmp.path().join(".local/pipx/venvs/ruff");
+        fs::create_dir_all(pipx.join("__pycache__")).unwrap();
+
+        // Projeto normal continua casando.
+        let proj = tmp.path().join("meu-app");
+        fs::create_dir_all(proj.join("node_modules")).unwrap();
+        fs::write(proj.join("package.json"), "{}").unwrap();
+
+        let report = scan(tmp.path());
+        let paths: Vec<_> = report.findings.iter().map(|f| f.path.clone()).collect();
+        assert_eq!(
+            paths.len(),
+            1,
+            "só o projeto pode casar, nunca instalações: {:?}",
+            paths
+        );
+        assert!(paths[0].starts_with(&proj));
     }
 
     #[test]

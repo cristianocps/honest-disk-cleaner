@@ -106,7 +106,7 @@ jobs:
     # A action flatpak-builder NÃO instala o flatpak-builder: ele vem da
     # imagem oficial do Flathub (versão casada com o runtime do manifest).
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-48
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
       - uses: actions/checkout@v4

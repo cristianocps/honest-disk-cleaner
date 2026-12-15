@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Fucking Honest Disk Cleaner
+Comment=Honest disk cleanup, no ads
+Comment[pt_BR]=Limpeza de disco honesta, sem propaganda
+Exec=hdc-app
+Icon=io.github.cristianocps.honest_disk_cleaner
+Terminal=false
+Type=Application
+Categories=Utility;System;
+Keywords=disk;clean;space;cleanup;
