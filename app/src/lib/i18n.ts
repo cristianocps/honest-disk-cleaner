@@ -41,7 +41,9 @@ void i18n
       "zh-CN": { translation: zhCN },
     },
     supportedLngs: ["pt-BR", "en", "es", "de", "fr", "it", "ja", "zh-CN"],
-    nonExplicitSupportedLngs: true,
+    // NÃO usar nonExplicitSupportedLngs: no i18next 27 ele quebra a resolução
+    // de chaves (t() retorna a chave crua). Códigos não-explícitos (pt, zh-TW…)
+    // já são cobertos pelo fallbackLng abaixo.
     fallbackLng: {
       pt: ["pt-BR"],
       zh: ["zh-CN"],
@@ -53,8 +55,8 @@ void i18n
     },
     detection: {
       order: ["localStorage", "navigator"],
-      caches: ["localStorage"],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
+      caches: ["localStorage"],
     },
     interpolation: { escapeValue: false },
     returnNull: false,
