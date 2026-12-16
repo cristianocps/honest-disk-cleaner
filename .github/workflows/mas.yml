@@ -126,8 +126,12 @@ jobs:
 
       # O target dir do cargo fica na RAIZ do workspace (não em app/): usa-se
       # caminho absoluto para achar o .app independente do working-directory.
-      # Ordem importa: embute o profile ANTES de assinar (o profile é coberto
-      # pela assinatura) e depois assina o bundle inteiro com as entitlements
+      # A App Store exige CFBundleVersion (build number) estritamente crescente
+      # a cada upload. Como o Tauri usa o mesmo valor de "version" para
+      # CFBundleShortVersionString e CFBundleVersion, fixamos a versão de
+      # marketing (1.0.0) aqui e derivamos o build number do número da tag
+      # (v0.1.16 -> 16). Depois embute o profile ANTES de assinar (o profile é
+      # coberto pela assinatura) e assina o bundle inteiro com as entitlements
       # de sandbox e a identidade "3rd Party Mac Developer Application".
       - name: Embute profile + assina .app
         env:
@@ -136,6 +140,11 @@ jobs:
           set -euo pipefail
           APP="$GITHUB_WORKSPACE/target/universal-apple-darwin/release/bundle/macos/${APP_NAME}.app"
           [ -d "$APP" ] || { echo "::error::.app não encontrado em $APP"; ls -la "$GITHUB_WORKSPACE/target/universal-apple-darwin/release/bundle/macos/" 2>/dev/null || true; exit 1; }
+          TAG="${{ github.event.inputs.tag }}"
+          BUILD_NUMBER="$(echo "${TAG#v}" | awk -F. '{print $NF}')"
+          echo "Build number (CFBundleVersion): $BUILD_NUMBER"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" "$APP/Contents/Info.plist"
           cp /tmp/mas.provisionprofile "$APP/Contents/embedded.provisionprofile"
           codesign --force --deep --options runtime --timestamp \
             --entitlements app/src-tauri/entitlements.mas.plist \
