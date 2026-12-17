@@ -5,6 +5,7 @@
 pub mod categories;
 pub mod clean;
 pub mod config;
+pub mod containers;
 pub mod diskmap;
 pub mod error;
 pub mod history;
@@ -16,9 +17,10 @@ pub mod rules;
 pub mod safety;
 pub mod scanner;
 pub mod schedule;
+pub mod wsl;
 
 pub use categories::{Category, CategoryKind};
-pub use clean::{CleanMode, CleanOutcome, clean_items};
+pub use clean::{CleanMode, CleanOutcome, clean_items, clean_items_with_progress};
 pub use config::{AppConfig, ScheduleConfig, ScheduleMode};
 pub use diskmap::{DiskMapNode, children_sizes};
 pub use error::Error;

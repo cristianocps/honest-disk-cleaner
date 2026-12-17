@@ -33,6 +33,8 @@
   --chart-5: oklch(0.68 0.14 320);
   --chart-6: oklch(0.72 0.12 130);
   --chart-7: oklch(0.55 0.1 220);
+  --chart-8: oklch(0.6 0.13 195);
+  --chart-9: oklch(0.66 0.15 45);
 }
 
 .dark {
@@ -65,6 +67,8 @@
   --chart-5: oklch(0.72 0.13 320);
   --chart-6: oklch(0.76 0.12 130);
   --chart-7: oklch(0.65 0.1 220);
+  --chart-8: oklch(0.7 0.12 195);
+  --chart-9: oklch(0.74 0.14 45);
 }
 
 @theme inline {
@@ -96,6 +100,8 @@
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -224,4 +230,82 @@ body {
 /* Contagem numérica suave. */
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* --- Animações de limpeza item a item ------------------------------------- */
+
+/* Item voa para a lixeira (modo trash): desliza para a direita, encolhe e some. */
+@keyframes clean-to-trash {
+  0% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translateX(38px) translateY(-4px) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(64px) translateY(14px) scale(0.55) rotate(4deg);
+  }
+}
+
+.animate-clean-to-trash {
+  animation: clean-to-trash 0.55s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+
+/* Item se desintegra (modo permanent): dissolve com blur. */
+@keyframes clean-disintegrate {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.04);
+    letter-spacing: 2px;
+  }
+}
+
+.animate-clean-disintegrate {
+  animation: clean-disintegrate 0.55s ease-in both;
+}
+
+/* Falha: chacoalho rápido. */
+@keyframes clean-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-clean-shake {
+  animation: clean-shake 0.4s ease-in-out both;
+}
+
+/* Lixeira "engolindo": pulso quando um item aterrissa. */
+@keyframes trash-gulp {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-trash-gulp {
+  animation: trash-gulp 0.3s ease-out;
 }

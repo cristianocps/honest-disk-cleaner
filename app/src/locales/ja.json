@@ -85,6 +85,14 @@
     "deletePermanently": "完全に削除",
     "moveToTrash": "ゴミ箱へ移動"
   },
+  "cleaning": {
+    "titleTrash": "ゴミ箱に移動しています…",
+    "titlePermanent": "完全に削除しています…",
+    "freed": "解放済み",
+    "failedCount_one": "{{count}} 件失敗",
+    "failedCount_other": "{{count}} 件失敗",
+    "error": "クリーンアップに失敗しました: {{message}}"
+  },
   "settings": {
     "title": "設定",
     "subtitle": "次回のスキャンから適用されます。",
@@ -176,6 +184,14 @@
     "duplicates": {
       "title": "重複ファイル",
       "description": "内容が同一のファイル（blake3 ハッシュ）。"
+    },
+    "containers": {
+      "title": "コンテナ (Docker/Podman)",
+      "description": "Docker/Podman のビルドキャッシュ、未使用イメージ、停止中のコンテナ。"
+    },
+    "wsl": {
+      "title": "WSL キャッシュ",
+      "description": "WSL2 ディストロ内のユーザーキャッシュと apt キャッシュ (Windows のみ)。"
     }
   },
   "reasons": {
@@ -216,6 +232,11 @@
     "trash": "システムのゴミ箱",
     "large-file": "{{size}} のファイル（上限: {{limit}}）",
     "old-file": "{{days}} 日以上アクセスなし",
-    "duplicate": "同一ファイル {{count}} 件のグループ"
+    "duplicate": "同一ファイル {{count}} 件のグループ",
+    "container-build-cache": "{{runtime}} のビルドキャッシュ (次回ビルド時に再生成されます)",
+    "container-images": "使用されていない {{runtime}} イメージ (使用しているコンテナがありません)",
+    "container-stopped": "停止中の {{runtime}} コンテナ (ボリュームは保持されます)",
+    "wsl-user-cache": "WSL ディストロ「{{distro}}」のユーザーキャッシュ (~/.cache)",
+    "wsl-apt-cache": "WSL ディストロ「{{distro}}」の apt キャッシュ (apt-get clean)"
   }
 }

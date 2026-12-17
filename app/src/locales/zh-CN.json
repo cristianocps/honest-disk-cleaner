@@ -85,6 +85,14 @@
     "deletePermanently": "永久删除",
     "moveToTrash": "移入废纸篓"
   },
+  "cleaning": {
+    "titleTrash": "正在移到废纸篓…",
+    "titlePermanent": "正在永久删除…",
+    "freed": "已释放",
+    "failedCount_one": "{{count}} 个失败",
+    "failedCount_other": "{{count}} 个失败",
+    "error": "清理失败: {{message}}"
+  },
   "settings": {
     "title": "设置",
     "subtitle": "应用于之后的扫描。",
@@ -176,6 +184,14 @@
     "duplicates": {
       "title": "重复文件",
       "description": "内容完全相同的文件（blake3 哈希）。"
+    },
+    "containers": {
+      "title": "容器 (Docker/Podman)",
+      "description": "Docker/Podman 的构建缓存、未使用的镜像和已停止的容器。"
+    },
+    "wsl": {
+      "title": "WSL 缓存",
+      "description": "WSL2 发行版内的用户缓存和 apt 缓存 (仅限 Windows)。"
     }
   },
   "reasons": {
@@ -216,6 +232,11 @@
     "trash": "系统废纸篓",
     "large-file": "{{size}} 的文件（上限：{{limit}}）",
     "old-file": "超过 {{days}} 天未被访问",
-    "duplicate": "{{count}} 个相同文件的分组"
+    "duplicate": "{{count}} 个相同文件的分组",
+    "container-build-cache": "{{runtime}} 的构建缓存 (下次构建时会重新生成)",
+    "container-images": "未被使用的 {{runtime}} 镜像 (没有容器在使用)",
+    "container-stopped": "已停止的 {{runtime}} 容器 (卷会被保留)",
+    "wsl-user-cache": "WSL 发行版「{{distro}}」的用户缓存 (~/.cache)",
+    "wsl-apt-cache": "WSL 发行版「{{distro}}」的 apt 缓存 (apt-get clean)"
   }
 }

@@ -83,15 +83,35 @@ export async function cleanSelected(
     const { invoke } = await tauriApi();
     return invoke<CleanOutcome[]>("clean_selected", { findings, mode });
   }
-  // Simula limpeza com pequena latência.
-  await new Promise((r) => setTimeout(r, 900));
-  return findings.map((f) => ({
-    path: f.path,
-    size_bytes: f.size_bytes,
-    ok: mode === "permanent" ? f.risk !== "caution" : true,
-    error: mode === "permanent" && f.risk === "caution" ? "simulação: bloqueado" : null,
-    mode,
-  }));
+  // Simula limpeza item a item, emitindo progresso como o backend faz.
+  const outcomes: CleanOutcome[] = [];
+  for (const f of findings) {
+    await new Promise((r) => setTimeout(r, 420));
+    const failed = mode === "permanent" && f.risk === "caution";
+    const outcome: CleanOutcome = {
+      path: f.path,
+      size_bytes: f.size_bytes,
+      ok: !failed,
+      error: failed ? "simulação: bloqueado" : null,
+      mode,
+    };
+    outcomes.push(outcome);
+    mockCleanProgressCallback?.(outcome);
+  }
+  return outcomes;
+}
+
+export async function onCleanProgress(
+  callback: (outcome: CleanOutcome) => void,
+): Promise<Unlisten> {
+  if (isTauri) {
+    const { listen } = await tauriApi();
+    return listen<CleanOutcome>("clean-progress", (e) => callback(e.payload));
+  }
+  mockCleanProgressCallback = callback;
+  return () => {
+    mockCleanProgressCallback = null;
+  };
 }
 
 export async function onScanProgress(
@@ -289,10 +309,25 @@ const mockCategories: CategoryInfo[] = [
     defaultEnabled: false,
     optIn: true,
   },
+  {
+    id: "containers",
+    title: "Containers (Docker/Podman)",
+    description: "Cache de build, imagens sem uso e containers parados.",
+    defaultEnabled: true,
+    optIn: false,
+  },
+  {
+    id: "wsl",
+    title: "Caches do WSL",
+    description: "Caches de usuário e do apt dentro das distros WSL2.",
+    defaultEnabled: true,
+    optIn: false,
+  },
 ];
 
 let mockCancelled = false;
 let mockProgressCallback: ((e: ProgressEvent) => void) | null = null;
+let mockCleanProgressCallback: ((o: CleanOutcome) => void) | null = null;
 
 const mockConfig: AppConfig = {
   schedule: { enabled: false, mode: "notify", weekday: 0, hour: 9 },
@@ -300,7 +335,7 @@ const mockConfig: AppConfig = {
   largeFileMb: 500,
   oldFileDays: 365,
   staleProjectDays: 90,
-  categories: ["dev-artifacts", "package-caches", "system-caches", "trash"],
+  categories: ["dev-artifacts", "package-caches", "system-caches", "trash", "containers", "wsl"],
 };
 
 const mockScheduleStatus: ScheduleStatus = { installed: false, plistPath: null, binary: null };
@@ -361,6 +396,9 @@ async function mockScan(_request: ScanRequest): Promise<Report> {
     { path: "/Users/voce/Downloads/backup-antigo.zip", category: "old-files", size_bytes: 2_340_000_000, file_count: 1, risk: "review", reason: "sem acesso há mais de 365 dias", kind: "old-file", last_accessed: "2024-11-02T10:00:00Z" },
     { path: "/Users/voce/Fotos/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", kind: "duplicate", duplicate_group: 1 },
     { path: "/Users/voce/Fotos/cópia/viagem-1.jpg", category: "duplicates", size_bytes: 8_400_000, file_count: 1, risk: "review", reason: "grupo de 2 arquivos idênticos", kind: "duplicate", duplicate_group: 1 },
+    { path: "hdc://containers/docker/build-cache", category: "containers", size_bytes: 3_600_000_000, file_count: 1, risk: "safe", reason: "cache de build do docker (regenerado no próximo build)", kind: "container-build-cache" },
+    { path: "hdc://containers/docker/images", category: "containers", size_bytes: 1_900_000_000, file_count: 1, risk: "review", reason: "imagens do docker sem containers as usando", kind: "container-images" },
+    { path: "hdc://wsl/Ubuntu/user-cache", category: "wsl", size_bytes: 640_000_000, file_count: 1, risk: "safe", reason: "cache de usuário (~/.cache) da distro WSL \"Ubuntu\"", kind: "wsl-user-cache" },
   ];
   const byCat = new Map<string, { total: number; items: number; files: number }>();
   for (const f of findings) {

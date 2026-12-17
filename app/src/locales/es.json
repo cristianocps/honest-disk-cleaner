@@ -85,6 +85,14 @@
     "deletePermanently": "Eliminar permanentemente",
     "moveToTrash": "Mover a la papelera"
   },
+  "cleaning": {
+    "titleTrash": "Moviendo a la papelera…",
+    "titlePermanent": "Borrando permanentemente…",
+    "freed": "liberados",
+    "failedCount_one": "{{count}} falló",
+    "failedCount_other": "{{count}} fallaron",
+    "error": "La limpieza falló: {{message}}"
+  },
   "settings": {
     "title": "Ajustes",
     "subtitle": "Se aplican a los próximos análisis.",
@@ -176,6 +184,14 @@
     "duplicates": {
       "title": "Duplicados",
       "description": "Archivos con contenido idéntico (hash blake3)."
+    },
+    "containers": {
+      "title": "Contenedores (Docker/Podman)",
+      "description": "Caché de compilación, imágenes sin uso y contenedores detenidos de Docker/Podman."
+    },
+    "wsl": {
+      "title": "Cachés de WSL",
+      "description": "Cachés de usuario y de apt dentro de las distros WSL2 (solo Windows)."
     }
   },
   "reasons": {
@@ -216,6 +232,11 @@
     "trash": "papelera del sistema",
     "large-file": "archivo de {{size}} (límite: {{limit}})",
     "old-file": "sin acceso desde hace más de {{days}} días",
-    "duplicate": "grupo de {{count}} archivos idénticos"
+    "duplicate": "grupo de {{count}} archivos idénticos",
+    "container-build-cache": "caché de compilación de {{runtime}} (se regenera en la próxima compilación)",
+    "container-images": "imágenes de {{runtime}} sin contenedores que las usen",
+    "container-stopped": "contenedores detenidos de {{runtime}} (los volúmenes se conservan)",
+    "wsl-user-cache": "caché de usuario (~/.cache) de la distro WSL \"{{distro}}\"",
+    "wsl-apt-cache": "caché de apt de la distro WSL \"{{distro}}\" (apt-get clean)"
   }
 }

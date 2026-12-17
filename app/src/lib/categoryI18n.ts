@@ -45,6 +45,19 @@ export function findingReason(f: Finding, t: TFunction): string {
       const m = /(\d+)/.exec(f.reason);
       return m ? t("reasons.duplicate", { count: Number(m[1]) }) : f.reason;
     }
+    case "container-build-cache":
+    case "container-images":
+    case "container-stopped": {
+      // Backend: "… do <runtime> …" — extrai o nome do runtime (docker/podman).
+      const m = /\bdo (\S+)/.exec(f.reason);
+      return m ? t(`reasons.${f.kind}`, { runtime: m[1] }) : f.reason;
+    }
+    case "wsl-user-cache":
+    case "wsl-apt-cache": {
+      // Backend: '… da distro WSL "<distro>" …'
+      const m = /distro WSL "(.+)"/.exec(f.reason);
+      return m ? t(`reasons.${f.kind}`, { distro: m[1] }) : f.reason;
+    }
     default:
       return f.kind ? t(`reasons.${f.kind}`, { defaultValue: f.reason }) : f.reason;
   }

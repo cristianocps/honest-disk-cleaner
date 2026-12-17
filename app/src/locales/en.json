@@ -85,6 +85,14 @@
     "deletePermanently": "Delete permanently",
     "moveToTrash": "Move to trash"
   },
+  "cleaning": {
+    "titleTrash": "Moving to Trash…",
+    "titlePermanent": "Deleting permanently…",
+    "freed": "freed",
+    "failedCount_one": "{{count}} failed",
+    "failedCount_other": "{{count}} failed",
+    "error": "Cleaning failed: {{message}}"
+  },
   "settings": {
     "title": "Settings",
     "subtitle": "Applied to the next scans.",
@@ -176,6 +184,14 @@
     "duplicates": {
       "title": "Duplicates",
       "description": "Files with identical content (blake3 hash)."
+    },
+    "containers": {
+      "title": "Containers (Docker/Podman)",
+      "description": "Build cache, unused images and stopped containers from Docker/Podman."
+    },
+    "wsl": {
+      "title": "WSL caches",
+      "description": "User and apt caches inside WSL2 distros (Windows only)."
     }
   },
   "reasons": {
@@ -216,6 +232,11 @@
     "trash": "system trash",
     "large-file": "file with {{size}} (limit: {{limit}})",
     "old-file": "not accessed for over {{days}} days",
-    "duplicate": "group of {{count}} identical files"
+    "duplicate": "group of {{count}} identical files",
+    "container-build-cache": "{{runtime}} build cache (regenerated on the next build)",
+    "container-images": "unused {{runtime}} images (no containers using them)",
+    "container-stopped": "stopped {{runtime}} containers (volumes are kept)",
+    "wsl-user-cache": "user cache (~/.cache) of WSL distro \"{{distro}}\"",
+    "wsl-apt-cache": "apt cache of WSL distro \"{{distro}}\" (apt-get clean)"
   }
 }

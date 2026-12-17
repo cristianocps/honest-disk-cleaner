@@ -4,6 +4,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+use hdc_core::categories::CategoryKind;
 use serde_json::Value;
 
 fn hdc() -> Command {
@@ -168,5 +169,5 @@ fn categories_lista_todas() {
     let out = hdc().args(["--json", "categories"]).output().unwrap();
     assert!(out.status.success());
     let json: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(json.as_array().unwrap().len(), 7);
+    assert_eq!(json.as_array().unwrap().len(), CategoryKind::ALL.len());
 }

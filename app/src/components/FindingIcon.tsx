@@ -22,18 +22,23 @@ import {
   SiHomebrew,
   SiDeno,
   SiBun,
+  SiLinux,
 } from "@icons-pack/react-simple-icons";
 import {
   AppWindow,
+  Boxes,
   Clock,
+  Container,
   Copy,
   FileClock,
   FileStack,
   FolderCode,
   HardDrive,
   History,
+  Layers,
   Package,
   ScrollText,
+  Terminal,
   Trash2,
 } from "lucide-react";
 import type { CategoryKind, Finding } from "@/lib/types";
@@ -74,6 +79,8 @@ const BRAND_ICONS: Record<string, { icon: React.ComponentType<{ size?: number; c
   "homebrew-cache": { icon: SiHomebrew, color: "#FBB040" },
   "deno-cache": { icon: SiDeno, color: "#70FFAF" },
   "bun-cache": { icon: SiBun, color: "#D4A017" },
+  // WSL
+  "wsl-apt-cache": { icon: SiLinux, color: "#FCC624" },
 };
 
 /** Ícones lucide para kinds sem marca e fallback por categoria. */
@@ -87,6 +94,11 @@ const GENERIC_KIND_ICONS: Record<string, IconRenderer> = {
   "large-file": (p) => <FileStack {...p} />,
   "old-file": (p) => <History {...p} />,
   duplicate: (p) => <Copy {...p} />,
+  // Containers (Docker/Podman) — cache de build, imagens, containers parados
+  "container-build-cache": (p) => <Layers {...p} />,
+  "container-images": (p) => <Boxes {...p} />,
+  "container-stopped": (p) => <Container {...p} />,
+  "wsl-user-cache": (p) => <Terminal {...p} />,
 };
 
 const CATEGORY_FALLBACK: Record<CategoryKind, IconRenderer> = {
@@ -97,6 +109,8 @@ const CATEGORY_FALLBACK: Record<CategoryKind, IconRenderer> = {
   "large-files": (p) => <FileStack {...p} />,
   "old-files": (p) => <Clock {...p} />,
   duplicates: (p) => <Copy {...p} />,
+  containers: (p) => <Container {...p} />,
+  wsl: (p) => <Terminal {...p} />,
 };
 
 /**

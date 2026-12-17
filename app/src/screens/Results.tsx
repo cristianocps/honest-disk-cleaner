@@ -20,6 +20,8 @@ const CHART_COLORS: Record<CategoryKind, string> = {
   "large-files": "var(--chart-5)",
   "old-files": "var(--chart-6)",
   duplicates: "var(--chart-7)",
+  containers: "var(--chart-8)",
+  wsl: "var(--chart-9)",
 };
 
 const RISK_VARIANT: Record<Risk, "success" | "secondary" | "warning"> = {

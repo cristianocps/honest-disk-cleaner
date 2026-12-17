@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ThemeProvider } from "@/lib/theme";
-import { cleanSelected, getConfig, isTauri } from "@/lib/ipc";
+import { getConfig, isTauri } from "@/lib/ipc";
 import { applyLocalePreference } from "@/lib/i18n";
 import type { AppConfig, Finding, Report } from "@/lib/types";
 import { WelcomeScreen } from "@/screens/Welcome";
@@ -9,6 +9,7 @@ import { ResultsScreen } from "@/screens/Results";
 import { ConfirmScreen } from "@/screens/Confirm";
 import { SettingsScreen } from "@/screens/Settings";
 import { TreemapScreen } from "@/screens/Treemap";
+import { CleaningOverlay } from "@/components/CleaningOverlay";
 import { useEffect } from "react";
 
 export type Screen =
@@ -30,7 +31,7 @@ const defaultConfig: AppConfig = {
   largeFileMb: 500,
   oldFileDays: 365,
   staleProjectDays: 90,
-  categories: ["dev-artifacts", "package-caches", "system-caches", "trash"],
+  categories: ["dev-artifacts", "package-caches", "system-caches", "trash", "containers", "wsl"],
   locale: null,
 };
 
@@ -41,6 +42,8 @@ export default function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [freedBytes, setFreedBytes] = useState<number | null>(null);
+  // Limpeza direta ("Bro, clean this sh*t"): achados a limpar com animação.
+  const [autoCleaning, setAutoCleaning] = useState<Finding[] | null>(null);
   const autoCleanRef = useRef<ScanConfig | null>(null);
 
   useEffect(() => {
@@ -73,23 +76,13 @@ export default function App() {
 
   const onScanDone = (r: Report) => {
     if (autoCleanRef.current) {
-      // "Bro, clean this sh*t": escaneou — limpa tudo direto para a lixeira.
+      // "Bro, clean this sh*t": escaneou — limpa tudo direto para a lixeira,
+      // com a animação item a item do CleaningOverlay.
       autoCleanRef.current = null;
       setReport(null);
       setSelected(new Set());
-      void (async () => {
-        try {
-          const outcomes = await cleanSelected(r.findings, "trash");
-          const freed = outcomes
-            .filter((o) => o.ok)
-            .reduce((a, o) => a + o.size_bytes, 0);
-          setFreedBytes(freed);
-        } catch {
-          // falha de limpeza: volta sem total (o usuário pode reescanear)
-        } finally {
-          setScreen("welcome");
-        }
-      })();
+      setScreen("welcome");
+      setAutoCleaning(r.findings);
       return;
     }
     setReport(r);
@@ -103,7 +96,20 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="app-surface h-full overflow-hidden text-foreground">
+      <div className="app-surface relative h-full overflow-hidden text-foreground">
+        {autoCleaning && (
+          <CleaningOverlay
+            findings={autoCleaning}
+            mode="trash"
+            onDone={(outcomes) => {
+              setAutoCleaning(null);
+              const freed = outcomes
+                .filter((o) => o.ok)
+                .reduce((a, o) => a + o.size_bytes, 0);
+              if (freed > 0) setFreedBytes(freed);
+            }}
+          />
+        )}
         {screen === "welcome" && (
           <WelcomeScreen
             freedBytes={freedBytes}

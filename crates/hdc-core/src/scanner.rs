@@ -226,6 +226,22 @@ impl Scanner {
             findings.extend(self.duplicate_findings(&collected.files)?);
         }
 
+        // 5. Categorias externas (runtimes de container, WSL) — consultam CLIs
+        //    do sistema, independentes do walk. Só produzem achados quando o
+        //    runtime existe e tem algo recuperável.
+        if self.options.categories.contains(&CategoryKind::Containers)
+            && !self.progress.is_cancelled()
+        {
+            let found = crate::containers::findings();
+            self.progress.inc_findings_n(found.len() as u64);
+            findings.extend(found);
+        }
+        if self.options.categories.contains(&CategoryKind::Wsl) && !self.progress.is_cancelled() {
+            let found = crate::wsl::findings();
+            self.progress.inc_findings_n(found.len() as u64);
+            findings.extend(found);
+        }
+
         self.progress.set_phase(ScanPhase::Done);
         Ok(Report::from_findings(roots, findings))
     }

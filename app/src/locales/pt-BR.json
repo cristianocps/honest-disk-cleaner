@@ -85,6 +85,14 @@
     "deletePermanently": "Apagar permanentemente",
     "moveToTrash": "Mover para a lixeira"
   },
+  "cleaning": {
+    "titleTrash": "Movendo para a lixeira…",
+    "titlePermanent": "Apagando permanentemente…",
+    "freed": "liberados",
+    "failedCount_one": "{{count}} falhou",
+    "failedCount_other": "{{count}} falharam",
+    "error": "A limpeza falhou: {{message}}"
+  },
   "settings": {
     "title": "Configurações",
     "subtitle": "Aplicadas aos próximos escaneamentos.",
@@ -176,6 +184,14 @@
     "duplicates": {
       "title": "Duplicatas",
       "description": "Arquivos com conteúdo idêntico (hash blake3)."
+    },
+    "containers": {
+      "title": "Containers (Docker/Podman)",
+      "description": "Cache de build, imagens sem uso e containers parados do Docker/Podman."
+    },
+    "wsl": {
+      "title": "Caches do WSL",
+      "description": "Caches de usuário e do apt dentro das distros WSL2 (somente Windows)."
     }
   },
   "reasons": {
@@ -216,6 +232,11 @@
     "trash": "lixeira do sistema",
     "large-file": "arquivo com {{size}} (limite: {{limit}})",
     "old-file": "sem acesso há mais de {{days}} dias",
-    "duplicate": "grupo de {{count}} arquivos idênticos"
+    "duplicate": "grupo de {{count}} arquivos idênticos",
+    "container-build-cache": "cache de build do {{runtime}} (regenerado no próximo build)",
+    "container-images": "imagens do {{runtime}} sem containers as usando",
+    "container-stopped": "containers parados do {{runtime}} (volumes são mantidos)",
+    "wsl-user-cache": "cache de usuário (~/.cache) da distro WSL \"{{distro}}\"",
+    "wsl-apt-cache": "cache do apt da distro WSL \"{{distro}}\" (apt-get clean)"
   }
 }

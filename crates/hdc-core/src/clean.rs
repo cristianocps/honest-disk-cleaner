@@ -34,7 +34,24 @@ pub struct CleanOutcome {
 
 /// Limpa os achados selecionados. Itens protegidos são sempre recusados.
 pub fn clean_items(findings: &[Finding], mode: CleanMode) -> Vec<CleanOutcome> {
-    findings.iter().map(|f| clean_one(f, mode)).collect()
+    clean_items_with_progress(findings, mode, |_| {})
+}
+
+/// Igual a `clean_items`, mas chama `on_item` após cada item concluído —
+/// usado pela GUI para animar o progresso item a item.
+pub fn clean_items_with_progress(
+    findings: &[Finding],
+    mode: CleanMode,
+    on_item: impl Fn(&CleanOutcome),
+) -> Vec<CleanOutcome> {
+    findings
+        .iter()
+        .map(|f| {
+            let outcome = clean_one(f, mode);
+            on_item(&outcome);
+            outcome
+        })
+        .collect()
 }
 
 fn clean_one(finding: &Finding, mode: CleanMode) -> CleanOutcome {
@@ -45,6 +62,15 @@ fn clean_one(finding: &Finding, mode: CleanMode) -> CleanOutcome {
         error: None,
         mode,
     };
+
+    // Caminhos virtuais (containers/WSL) são resolvidos via CLI do runtime —
+    // nunca passam pelo filesystem nem pela checagem de caminhos protegidos.
+    let path_str = finding.path.to_string_lossy();
+    if path_str.starts_with(crate::containers::VIRTUAL_PREFIX)
+        || path_str.starts_with(crate::wsl::VIRTUAL_PREFIX)
+    {
+        return clean_virtual(&path_str, base);
+    }
 
     if let Err(e) = safety::ensure_removable(&finding.path) {
         return CleanOutcome {
@@ -80,6 +106,28 @@ fn clean_one(finding: &Finding, mode: CleanMode) -> CleanOutcome {
                 error: Some(e.to_string()),
                 ..base
             },
+        },
+    }
+}
+
+/// Containers/WSL não têm "lixeira" — tanto Trash quanto Permanent executam a
+/// limpeza nativa do runtime (`prune` / `rm` dentro da distro). Dry-run segue
+/// sem efeito colateral.
+fn clean_virtual(path: &str, base: CleanOutcome) -> CleanOutcome {
+    if base.mode == CleanMode::DryRun {
+        return base;
+    }
+    let result = if path.starts_with(crate::containers::VIRTUAL_PREFIX) {
+        crate::containers::clean_virtual(path)
+    } else {
+        crate::wsl::clean_virtual(path)
+    };
+    match result {
+        Ok(()) => base,
+        Err(e) => CleanOutcome {
+            ok: false,
+            error: Some(e.to_string()),
+            ..base
         },
     }
 }

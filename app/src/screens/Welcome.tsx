@@ -5,6 +5,7 @@ import {
   BellRing,
   Box,
   CheckCircle2,
+  Container,
   Copy,
   Database,
   FileClock,
@@ -15,6 +16,7 @@ import {
   History,
   Settings2,
   Sparkles,
+  Terminal,
   Trash2,
 } from "lucide-react";
 import { getCategories, getDefaultRoots, getHistory, getPendingReport, isMasBuild } from "@/lib/ipc";
@@ -33,6 +35,8 @@ const CATEGORY_ICONS: Record<CategoryKind, typeof Box> = {
   "large-files": FileStack,
   "old-files": FileClock,
   duplicates: Copy,
+  containers: Container,
+  wsl: Terminal,
 };
 
 export function WelcomeScreen({

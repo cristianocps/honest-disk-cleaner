@@ -1,4 +1,4 @@
-# Plano — Mac App Store ("Honest Disk Cleaner", US$ 4,99)
+# Plano — Mac App Store ("Honest Disk Cleaner", grátis até mar/2027, depois US$ 4,99)
 
 Publicação do app na Mac App Store (MAS) como **Honest Disk Cleaner**
 (o nome "Fucking Honest Disk Cleaner" permanece na distribuição direta:
@@ -107,10 +107,14 @@ base64 -i "$HOME/Library/MobileDevice/Provisioning Profiles/7e5ac619-ec39-48ae-a
 ## Checklist do titular (App Store Connect) — não automatizável
 
 1. Assinar o contrato **Paid Apps** e preencher banco + impostos
-   (Agreements, Tax, and Banking). Sem isso, app pago não entra em review.
+   (Agreements, Tax, and Banking) **quando o CNPJ existir** — até lá o app
+   é distribuído gratuito, que não exige o contrato pago.
 2. Criar o app: nome "Honest Disk Cleaner", SKU `honest-disk-cleaner`,
    bundle ID `dev.honestdiskcleaner.app`.
-3. Preço: **Tier 5 (US$ 4,99)**.
+3. Preço: **grátis (US$ 0) até 28/02/2027**, depois **Tier 5 (US$ 4,99)** —
+   já agendado no price schedule do ASC (override manual de $0.00 em todos
+   os territórios com fim em 2027-02-28; base USA Tier 5 a partir de
+   2027-02-28). Motivo: sem CNPJ não há como receber pagamentos.
 4. Colar metadata de `appstore/metadata/pt-BR.txt` (português-Brasil) e
    `en-US.txt` (inglês); subir screenshots.
 5. Política de privacidade (URL obrigatória): o app não coleta nada —

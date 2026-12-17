@@ -18,10 +18,15 @@ pub enum CategoryKind {
     OldFiles,
     /// Arquivos duplicados (opt-in).
     Duplicates,
+    /// Artefatos de runtimes de container (Docker/Podman): cache de build,
+    /// imagens sem uso e containers parados. Limpeza via CLI do runtime.
+    Containers,
+    /// Caches dentro de distros WSL2 (somente Windows).
+    Wsl,
 }
 
 impl CategoryKind {
-    pub const ALL: [CategoryKind; 7] = [
+    pub const ALL: [CategoryKind; 9] = [
         CategoryKind::DevArtifacts,
         CategoryKind::PackageCaches,
         CategoryKind::SystemCaches,
@@ -29,14 +34,19 @@ impl CategoryKind {
         CategoryKind::LargeFiles,
         CategoryKind::OldFiles,
         CategoryKind::Duplicates,
+        CategoryKind::Containers,
+        CategoryKind::Wsl,
     ];
 
     /// Categorias habilitadas por padrão (duplicatas/grandes/antigos são opt-in por performance).
-    pub const DEFAULT_ENABLED: [CategoryKind; 4] = [
+    /// Containers/WSL só produzem achados quando o runtime existe na máquina.
+    pub const DEFAULT_ENABLED: [CategoryKind; 6] = [
         CategoryKind::DevArtifacts,
         CategoryKind::PackageCaches,
         CategoryKind::SystemCaches,
         CategoryKind::Trash,
+        CategoryKind::Containers,
+        CategoryKind::Wsl,
     ];
 
     pub fn id(self) -> &'static str {
@@ -48,6 +58,8 @@ impl CategoryKind {
             CategoryKind::LargeFiles => "large-files",
             CategoryKind::OldFiles => "old-files",
             CategoryKind::Duplicates => "duplicates",
+            CategoryKind::Containers => "containers",
+            CategoryKind::Wsl => "wsl",
         }
     }
 
@@ -60,6 +72,8 @@ impl CategoryKind {
             "large-files" => Some(CategoryKind::LargeFiles),
             "old-files" => Some(CategoryKind::OldFiles),
             "duplicates" => Some(CategoryKind::Duplicates),
+            "containers" => Some(CategoryKind::Containers),
+            "wsl" => Some(CategoryKind::Wsl),
             _ => None,
         }
     }
@@ -73,6 +87,8 @@ impl CategoryKind {
             CategoryKind::LargeFiles => "Arquivos grandes",
             CategoryKind::OldFiles => "Arquivos antigos",
             CategoryKind::Duplicates => "Duplicatas",
+            CategoryKind::Containers => "Containers (Docker/Podman)",
+            CategoryKind::Wsl => "Caches do WSL",
         }
     }
 
@@ -89,6 +105,12 @@ impl CategoryKind {
             CategoryKind::LargeFiles => "Arquivos acima do limite de tamanho configurado.",
             CategoryKind::OldFiles => "Arquivos sem acesso há mais tempo que o limite configurado.",
             CategoryKind::Duplicates => "Arquivos com conteúdo idêntico (hash blake3).",
+            CategoryKind::Containers => {
+                "Cache de build, imagens sem uso e containers parados do Docker/Podman."
+            }
+            CategoryKind::Wsl => {
+                "Caches de usuário e do apt dentro das distros WSL2 (somente Windows)."
+            }
         }
     }
 

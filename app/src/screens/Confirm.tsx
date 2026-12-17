@@ -7,6 +7,7 @@ import type { CleanMode, CleanOutcome, Finding } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { CleaningOverlay } from "@/components/CleaningOverlay";
 
 export function ConfirmScreen({
   findings,
@@ -22,20 +23,22 @@ export function ConfirmScreen({
   const [running, setRunning] = useState<false | CleanMode>(false);
   const [preview, setPreview] = useState<CleanOutcome[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Limpeza de verdade roda dentro do overlay animado item a item.
+  const [cleaning, setCleaning] = useState<Exclude<CleanMode, "dry-run"> | null>(null);
 
   const totalBytes = findings.reduce((a, f) => a + f.size_bytes, 0);
   const caution = findings.filter((f) => f.risk === "caution").length;
 
   const run = async (m: CleanMode) => {
+    if (m !== "dry-run") {
+      setCleaning(m);
+      return;
+    }
     setRunning(m);
     setError(null);
     try {
       const outcomes = await cleanSelected(findings, m);
-      if (m === "dry-run") {
-        setPreview(outcomes);
-      } else {
-        onCleaned(outcomes);
-      }
+      setPreview(outcomes);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -44,7 +47,17 @@ export function ConfirmScreen({
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-3 px-6 py-5">
+    <div className="relative mx-auto flex h-full w-full max-w-3xl flex-col gap-3 px-6 py-5">
+      {cleaning && (
+        <CleaningOverlay
+          findings={findings}
+          mode={cleaning}
+          onDone={(outcomes) => {
+            setCleaning(null);
+            onCleaned(outcomes);
+          }}
+        />
+      )}
       {/* Topo */}
       <div className="flex shrink-0 items-center gap-3">
         <Button variant="ghost" size="icon" onClick={onBack} aria-label={t("common.back")}>
@@ -136,7 +149,7 @@ export function ConfirmScreen({
           {preview ? t("confirm.simulationDone") : t("confirm.dryRunHint")}
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" className="rounded-xl" disabled={running !== false} onClick={() => run("dry-run")}>
+          <Button variant="outline" className="rounded-xl" disabled={running !== false || cleaning !== null} onClick={() => run("dry-run")}>
             {running === "dry-run" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
@@ -148,12 +161,10 @@ export function ConfirmScreen({
             variant={mode === "permanent" ? "destructive" : "default"}
             size="lg"
             className="rounded-xl"
-            disabled={running !== false || findings.length === 0}
+            disabled={running !== false || cleaning !== null || findings.length === 0}
             onClick={() => run(mode)}
           >
-            {running === mode ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : mode === "permanent" ? (
+            {mode === "permanent" ? (
               <Eraser className="h-4 w-4" />
             ) : (
               <Trash2 className="h-4 w-4" />

@@ -29,6 +29,9 @@ pub enum Error {
 
     #[error("configuração: {0}")]
     Config(String),
+
+    #[error("{0}")]
+    Other(String),
 }
 
 impl Error {

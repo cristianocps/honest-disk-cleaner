@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Radar, X } from "lucide-react";
+import { ClipboardList, Fingerprint, FolderSearch, Radar, Ruler, X } from "lucide-react";
 import { cancelScan, onScanProgress, startScan } from "@/lib/ipc";
 import { shortenPath } from "@/lib/utils";
 import type { ProgressEvent, Report, ScanPhase } from "@/lib/types";
@@ -9,6 +9,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const PHASE_ORDER: ScanPhase[] = ["preparing", "walking", "sizing", "hashing", "done"];
+
+/** Ícone de cada fase do scan (o radar central acompanha a fase atual). */
+const PHASE_ICONS: Record<ScanPhase, React.ComponentType<{ className?: string }>> = {
+  preparing: ClipboardList,
+  walking: FolderSearch,
+  sizing: Ruler,
+  hashing: Fingerprint,
+  done: Radar,
+};
 
 /** Formata um caminho como segmentos para o ticker (~/a/b/c). */
 function pathSegments(path: string): string[] {
@@ -71,7 +80,10 @@ export function ScanningScreen({
           style={{ animationDuration: "1.4s" }}
         />
         <div className="flex flex-col items-center">
-          <Radar className="h-5 w-5 text-primary" />
+          {(() => {
+            const PhaseIcon = PHASE_ICONS[progress.phase] ?? Radar;
+            return <PhaseIcon className="h-5 w-5 text-primary" />;
+          })()}
           <span className="tabular mt-1.5 text-3xl font-bold">{progress.findings}</span>
           <span className="text-[11px] text-muted-foreground">{t("scanning.foundSoFar")}</span>
         </div>
@@ -82,6 +94,7 @@ export function ScanningScreen({
         {(["preparing", "walking", "sizing", "hashing"] as ScanPhase[]).map((phase, i) => {
           const active = phaseIndex >= i;
           const current = progress.phase === phase;
+          const Icon = PHASE_ICONS[phase];
           return (
             <div
               key={phase}
@@ -90,10 +103,10 @@ export function ScanningScreen({
                 active ? "text-foreground" : "text-muted-foreground/40",
               )}
             >
-              <div
+              <Icon
                 className={cn(
-                  "h-1.5 w-1.5 rounded-full transition-all",
-                  current ? "bg-primary animate-pulse-soft scale-125" : active ? "bg-primary/50" : "bg-secondary",
+                  "h-3.5 w-3.5 transition-all",
+                  current ? "text-primary animate-pulse-soft scale-110" : active ? "text-primary/60" : "",
                 )}
               />
               <span className="text-xs">{t(`scanning.phase.${phase}`)}</span>

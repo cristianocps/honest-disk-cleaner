@@ -140,17 +140,26 @@ fn cancel_scan(state: State<'_, ScanState>) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn clean_selected(findings: Vec<Finding>, mode: String) -> Result<Vec<CleanOutcome>, String> {
+async fn clean_selected(
+    app: AppHandle,
+    findings: Vec<Finding>,
+    mode: String,
+) -> Result<Vec<CleanOutcome>, String> {
     let mode = match mode.as_str() {
         "dry-run" => CleanMode::DryRun,
         "trash" => CleanMode::Trash,
         "permanent" => CleanMode::Permanent,
         other => return Err(format!("modo inválido: {other}")),
     };
-    let outcomes =
-        tauri::async_runtime::spawn_blocking(move || hdc_core::clean_items(&findings, mode))
-            .await
-            .map_err(|e| e.to_string())?;
+    // Cada item concluído emite "clean-progress" — a GUI anima item a item.
+    let app_for_events = app.clone();
+    let outcomes = tauri::async_runtime::spawn_blocking(move || {
+        hdc_core::clean_items_with_progress(&findings, mode, |outcome| {
+            let _ = app_for_events.emit("clean-progress", outcome);
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?;
     if mode != CleanMode::DryRun {
         history::append_record(&CleanupRecord::new(CleanSource::Manual, mode, &outcomes));
     }

@@ -9,7 +9,9 @@ export type CategoryKind =
   | "trash"
   | "large-files"
   | "old-files"
-  | "duplicates";
+  | "duplicates"
+  | "containers"
+  | "wsl";
 
 export interface Finding {
   path: string;
