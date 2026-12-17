@@ -19,7 +19,7 @@ permissions:
 jobs:
   mas:
     name: Build + Upload App Store
-    runs-on: macos-latest
+    runs-on: macos-26
     env:
       APP_NAME: "Honest Disk Cleaner"
     steps:
